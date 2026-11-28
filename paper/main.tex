@@ -59,7 +59,7 @@ while the fast tier is large beside the live blocks (at one GPU's worth of KV it
 actions, decides whether a learned ranker is more than half of the way to the reference or a
 sixth. \emph{Matching rule:} on the public simulator of a recent eviction study, counting hits the way vLLM and
 SGLang match them turns a compute-aware policy's 10.4-point gain over LRU into a 19.6-point loss. \emph{Write
-path:} replayed inside vLLM near saturation, storing every block raises median time to first token by 76\% over
+path:} replayed inside vLLM near saturation, storing every block raises median time to first token by 72.4\% over
 storing none when the connector blocks on the save and stays within run-to-run noise when the save is
 asynchronous, so the additive store price is wrong both ways, and in SGLang a write rule documented to store a
 block on its second access stores every request that decodes a second token. With these fixed, knowing which seen blocks are dead is worth as

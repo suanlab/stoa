@@ -49,7 +49,7 @@ compute-aware policy goes from 10.4 points ahead of LRU to 19.6 points behind (\
 \paragraph{The write path} Evaluations bill a store, like a move, as a constant per block. Inside a serving stack
 that price is wrong both ways, because what a request pays for a store depends on the connector's write path.
 On a trace slice replayed into vLLM near saturation, storing every block raises median time to first token by
-76\% over storing none when the store blocks the step (LMCache), and stays within run-to-run noise when the
+72.4\% over storing none when the store blocks the step (LMCache), and stays within run-to-run noise when the
 store is asynchronous (vLLM's offloading connector); where admission leaves hits unchanged, a clairvoyant
 admission rule is 31.1\% faster on the first path and within 0.3\% on the second. In SGLang, a write rule
 documented to store a block on its second access stores every request that decodes a second token, and storing

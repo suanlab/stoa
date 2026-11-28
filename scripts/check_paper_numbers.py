@@ -973,9 +973,10 @@ if _wc:
     _down = 100 * (1 - _p50(S1, "offload", "store-all", 0.35) / _p50(S1, "offload", "store-none", 0.35))
     _rb_early = _ws["robust"]
     _sm_early = lambda v: f"${v:.1f}$" if v < 0 else f"{v:.1f}"                        # noqa: E731
-    claim("abstract: near saturation", f"storing every block raises median time to first token by {_up:.0f}\\% over "
+    _upp = _ws["pooled"]["all_vs_none/traceA1200/40/lmcache@0.35"]["pct"]
+    claim("abstract: near saturation", f"storing every block raises median time to first token by {_upp:.1f}\\% over "
           "storing none when the connector\nblocks on the save and stays within run-to-run noise", "", "write_contract_a6000")
-    claim("intro: near saturation", f"storing\nevery block raises median time to first token by {_up:.0f}\\% over storing "
+    claim("intro: near saturation", f"storing\nevery block raises median time to first token by {_upp:.1f}\\% over storing "
           "none when the store blocks the step", "", "write_contract_a6000")
     _up2 = _ws["store_all_minus_store_none"]["lmcache@0.2"]["pct"]
     _nc = _p50(S1, "none", "store-all", 0.35)

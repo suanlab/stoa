@@ -31,11 +31,11 @@ a store costs a request. The short version:
   below ARC, and S3-FIFO, SIEVE and W-TinyLFU stay below the best plain rule everywhere
   (`run_modern_baselines.py`, §BB).
 - **The write path decides whether admission matters.** Replayed into vLLM on one RTX A6000, storing every
-  block raises median time to first token near saturation by 76% over storing none (mean 51%; 16% at a lighter
-  load) when the connector blocks on the save (LMCache), and stays within run-to-run noise when the save is
+  block raises median time to first token near saturation by 72% over storing none (five runs each) when the
+  connector blocks on the save (LMCache), and stays within run-to-run noise when the save is
   asynchronous (vLLM's offloading connector); where
-  admission leaves host hits unchanged, a clairvoyant admission rule is 32.7% faster on the first path and
-  within 2.1% on the second. The additive store price is wrong both ways. In SGLang, a write rule documented to
+  admission leaves host hits unchanged, a clairvoyant admission rule is 31.1% faster on the first path and
+  within 0.3% on the second. The additive store price is wrong both ways. In SGLang, a write rule documented to
   store a block on its second access stores every request that decodes a second token, and storing at a request's completion rather than at
   its prefill lowers mean latency by 8.8% at the heavier load (median 17–23%) with the same hits (`run_write_contract.py`, `serving_replay/`, §BM).
 
