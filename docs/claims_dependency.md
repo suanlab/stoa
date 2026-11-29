@@ -3301,3 +3301,34 @@ holes are all trailing (asserted from `prefixsim_matching.json`), which is why i
 - item 7, replaying moves inside vLLM;
 - item 9, intervals and seeds for the reaction policies and the ranker;
 - the rest of item 8 (pseudocode, numbered tables).
+
+## §BR — moving against static placement inside vLLM: registration (2026-11-29, before any run)
+
+The paper's online result rests on an additive bill: multi-tier recency loses to the static frequency heuristic
+once moves are priced. The simulated panel's strongest remaining request (item 7) was to replay that inside a
+serving stack. We do it on the host tier of vLLM's asynchronous offloading connector; vLLM's GPU prefix cache
+stays LRU for every policy. The three host-tier policies are in `serving_replay/plan_static.py`:
+- `lru`: the stock connector. It stores every block and evicts by recency.
+- `static`: the frequency heuristic at the split (the end of the warm-up). It admits the visible blocks by prefix
+  count (ties in first-appearance order), then new blocks in arrival order, up to capacity, and never evicts.
+- `prior`: the estimated prior. It admits visible blocks seen 3+ times, then new blocks, then those seen twice,
+  then once, and never evicts.
+
+**Simulated host-hit share** on traceA600, measured requests. The GPU tier is an LRU of 73,000 tokens over the
+host tier, and matching stops at the first miss. The simulation's LRU reproduces the measured offload store-all
+shares: 2.9% at 40 GB and 12.15% at 120 GB.
+
+| host tier | lru | static | prior |
+|---|---|---|---|
+| 40 GB | 3.03% | 7.15% | 3.44% |
+| 120 GB | 12.15% | 12.15% | 9.63% |
+
+**Registered predictions**, at 0.35×, 3 runs per cell, comparing means of per-run medians:
+- **P1.** At 40 GB, static has a lower median TTFT than lru, by more than the run-to-run spread (5%). The
+  mechanism is hits, not move cost: stores are asynchronous here (§7.2), and loads are paid alike.
+- **P2.** At 120 GB, static and lru are within 5%.
+- **P3.** At 120 GB, prior is slower than static.
+
+**What a failure would mean.** If P1 fails, the in-stack ordering of moving against static is not explained by
+host hits. The paper would then report the measured ordering and say that the additive model's reasoning does
+not carry over.
