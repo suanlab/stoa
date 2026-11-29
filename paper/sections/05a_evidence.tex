@@ -41,8 +41,9 @@ synthetic control; with all actions 50.8\% and 49.4\%, against 15.6\% and 12.4\%
 production traces. It needs a fast tier that is large beside the live visible blocks (\Cref{fig:ties}). Our
 GPU tier, 18{,}279 slots of 64\,MiB, is a pooled tier. Scaled together from a twentieth to one and a half times
 their sizes, the three bounded tiers move the reference by 1--72 points (0--40 points on the synthetic
-control). At a twentieth, 913 and 916 slots, about one 80\,GB GPU's worth
-of KV, the swing is 1.2 and 5.2 points. There the reference with dead blocks last reaches only 42--52\%, and
+control). At two fifths, 7{,}311 and 7{,}332 slots, about one eight-GPU node's
+worth of KV, it is still 49.5 and 53.7 points, and knowing deadness still equals knowing every visible future.
+At a twentieth, 913 and 916 slots, about one 80\,GB GPU's worth of KV, the swing is 1.2 and 5.2 points. There the reference with dead blocks last reaches only 42--52\%, and
 knowing deadness falls 8.6 and 5.1 points short of knowing every visible future. In serving units, under the
 declared latencies the oracle's advantage is 32.6 and 16.2\,ms of block reads per request after the split, so
 the rule moves the reference by 18.7 and 9.9\,ms per request.

@@ -267,8 +267,9 @@ def fig_ties():
             ax.plot(xs, [r["captured_pct"][key] for r in rows], ls, marker=mk or None, color=col, lw=1.3, ms=3,
                     label=lab)
         one = [r for r in rows if r["scale"] == 0.05][0]["gpu_slots"]
+        node = [r for r in rows if r["scale"] == 0.4][0]["gpu_slots"]
         base = [r for r in rows if r["scale"] == 1.0][0]["gpu_slots"]
-        for x, txt in ((one, "one 80 GB\nGPU"), (base, "our\ndefault")):
+        for x, txt in ((one, "1 GPU"), (node, "8 GPUs"), (base, "ours")):
             ax.axvline(x, color=MUTED, lw=0.6, ls="--")
             ax.text(x * 1.08, 97, txt, fontsize=5.2, color=MUTED, va="top")
         ax.set_xscale("log")

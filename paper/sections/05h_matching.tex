@@ -36,8 +36,9 @@ only the hits before a request's first miss.}
 freeinference and 14.3 on chutes, and even the compute-aware offline oracle falls below LRU on freeinference.
 LRU and the hit-count Belady lose nothing: a request that reads a block reads its whole prefix, so recency
 never keeps a block whose parent it has evicted. The compute-aware policies evict the cheap blocks at the front
-of a prefix and strand the expensive ones behind them. The partial-node variant the study proposes cuts holes
-per request from 9.3 to 1.06, close to LRU's 0.93, yet loses as much (20.9\% of blocks are hits only behind a
+of a prefix and strand the expensive ones behind them. A \emph{hole} is a maximal run of missing blocks in a
+request, a trailing run included; LRU's holes are all trailing, which is why it loses nothing. The partial-node
+variant the study proposes cuts holes per request from 9.3 to 1.06, close to LRU's 0.93, yet loses as much (20.9\% of blocks are hits only behind a
 hole, against 21.6\%): one hole early in a long prefix is enough. The study is explicit about holes and
 proposes an engine change that recomputes them in place; its headline holds for such an engine and reverses on
 today's. The difference shrinks as the cache grows, to 1.5 points at 256k blocks. Which hits count is one more

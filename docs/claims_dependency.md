@@ -3240,3 +3240,64 @@ the main cause, and the cause stays open.
 - **§9:** the "who found which defect" chronology, which the grouped table does not follow, is replaced by
   its sources.
 - No number changed. Four checks were re-pointed to the rewritten sentences, and all checks pass.
+
+## §BQ — a five-reviewer simulation of the restructured paper, and what it became (2026-11-28/29)
+
+A simulated PVLDB panel reviewed the paper at `c19037e`. The files are in `review_sim/vldb_20261128/`, kept
+local. Verdict: Major Revision, no fatal issue, P(final accept) about 43% (30–45%). Its revision plan, ranked by
+gain per effort, and what was done:
+
+**Item 4, inconsistencies (done).**
+- The abstract and introduction quoted a single-run 76%; §7.2 quotes the pooled 72.4%. Both now use 72.4%,
+  checked from `summary.pooled`.
+- The README's first-run 32.7% / 2.1% are now 31.1% / 0.3%.
+- The Artifact paragraph names `reproduce-prefixsim`, `reproduce-cori` and the serving replay.
+
+**Item 2, capacity at headline weight (done).** `run_ties_by_capacity.py` gains scale 0.4: 7,311 and 7,332 GPU
+slots, about one eight-GPU node of KV. There:
+- the tie-rule swing is 49.5 and 53.7 points;
+- knowing deadness still equals knowing every visible future;
+- the seen-once rule captures 31.8% and 37.3%.
+
+The regime holds from one node up and fades toward one GPU. The abstract now says "a fast tier pooled over GPUs
+(one eight-GPU node or more)"; §5.2 reports node and GPU side by side, and Figure 2 marks 1 GPU, 8 GPUs and
+ours.
+
+**Item 1, scope of "reverses" (done).** The abstract says the tie rule reverses our own earlier headline. It now
+also names the external conclusions each convention moved:
+- Cori's best-period runtime, by up to 6.4%, twice its 3% headline;
+- PrefixSim's headline.
+
+**Item 3, moves (done).**
+- The abstract states the bill: "an additive bill whose moves take the link time a load needs".
+- §8.1 says the in-vLLM 28.6% is measured against no host tier, not the static heuristic. Three simulated
+  reviewers read it as contradicting −400%.
+
+**Item 5, related work (done).** Six works were added to §2, each verified against Crossref, arXiv or the venue
+page:
+
+| work | venue | DOI or URL |
+|---|---|---|
+| Marconi | MLSys'25 | arXiv:2411.19379 |
+| KVFlow | — | arXiv:2507.07400 |
+| IMPRESS | FAST'25, 187–201 | USENIX page |
+| Pensieve | EuroSys'25 | 10.1145/3689031.3696086 |
+| Lazy Promotion | PVLDB 19(4) | 10.14778/3785297.3785299 |
+| Fair Benchmarking | DBTest'18 | 10.1145/3209950.3209955 |
+
+No Table 1 rows were added for them, since their evaluation conventions were not read.
+
+**Item 10, the matching argument (done).** §3 claimed that a policy whose priority grows with recency keeps a
+block's prefix at least as well placed as the block. That is false for recency: a request touches its root
+first, so LRU makes the root the least recent block of its chain. §3 now says counts give a weak inequality,
+recency gives none, and the absence of hits behind a missed prefix is a property of these traces.
+
+**Item 8 (partly done).** §6 now defines a hole: a maximal run of missing blocks, a trailing run included. LRU's
+holes are all trailing (asserted from `prefixsim_matching.json`), which is why it loses nothing.
+
+**Open:**
+- item 6, the formal frame (static problem, information set, oracle optimality as propositions, all-actions
+  defined or removed);
+- item 7, replaying moves inside vLLM;
+- item 9, intervals and seeds for the reaction policies and the ranker;
+- the rest of item 8 (pseudocode, numbered tables).

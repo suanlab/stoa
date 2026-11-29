@@ -51,7 +51,8 @@ link time a load needs, as on our A100 host. An asynchronous store left the requ
 loads of \Cref{sec:contract}, where the link had time to spare; where moves are hidden the same way, the bill
 falls toward the free ledger, which bounds what recency could gain. Inside vLLM, multi-tier recency through
 the asynchronous offloading connector, storing every block, is 28.6\% faster than no host tier at 120\,GB, and
-through LMCache's blocking stores 7.2\% slower (\Cref{fig:contract}).
+through LMCache's blocking stores 7.2\% slower (\Cref{fig:contract}); that baseline is no tier at all, not the
+static heuristic of the shares above, so the two do not conflict.
 
 Moving a block only once it has paid for the move does not change this. A ski-rental policy promotes a
 block when the extra cost of its accesses from a slower tier reaches the price of the move, the rule that

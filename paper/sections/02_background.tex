@@ -64,6 +64,10 @@ of the best online policy at a 1\,TiB pool and Belady far above all of them. It 
 observations: block lifetimes are bounded by sessions, early frequency predicts whether a block is reused
 at all, and quick demotion helps only where one-hit traffic dominates. It prices recomputation, not moves
 between tiers, does not vary how the measurement starts, and counts a cached block as a hit even behind a
-missed one (\Cref{sec:matching}). What this paper adds is the tie rule's effect
-on a reference, a ladder that prices what each part of an oracle's knowledge is worth, and the price and
-ledger of a move.
+missed one (\Cref{sec:matching}). KV systems also place prefixes by importance across tiers~\cite{chen2025impress}, keep conversation state
+across turns~\cite{yu2025pensieve}, cache prefixes for agent workflows~\cite{pan2025kvflow} and for hybrid
+models~\cite{pan2025marconi}; the cost of promotion against miss ratio has been measured for LRU-family policies
+on production traces~\cite{chen2025lazypromotion}; and database benchmarking has catalogued how setup choices
+decide comparisons~\cite{raasveldt2018fair}. What this paper adds is the tie rule's effect on a reference, a
+ladder that prices what each part of an oracle's knowledge is worth, the price and ledger of a move, and the
+matching rule and write path as conventions that reverse conclusions.

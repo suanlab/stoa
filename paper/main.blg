@@ -11,6 +11,8 @@ Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
 Reallocated global_strs (elt_size=200001) to 20 items from 10.
 Reallocated glb_str_end (elt_size=4) to 20 items from 10.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
+Warning--empty publisher in chen2025impress
+Warning--empty address in chen2025impress
 Warning--no number and no volume in F5_liu2025lmcache
 Warning--page numbers missing in both pages and numpages fields in F5_liu2025lmcache
 Warning--empty publisher in doudali2021cori
@@ -25,9 +27,14 @@ Warning--empty address in S7_megiddo2003arc
 Warning--page numbers missing in both pages and numpages fields in S7_megiddo2003arc
 Warning--empty publisher in oneil1993lruk
 Warning--empty address in oneil1993lruk
+Warning--empty publisher in pan2025marconi
+Warning--empty address in pan2025marconi
+Warning--page numbers missing in both pages and numpages fields in pan2025marconi
 Warning--empty publisher in qin2024mooncake
 Warning--empty address in qin2024mooncake
 Warning--page numbers missing in both pages and numpages fields in qin2024mooncake
+Warning--empty publisher in raasveldt2018fair
+Warning--empty address in raasveldt2018fair
 Warning--empty address in S9_rodriguez2021cacheus
 Warning--empty publisher in S6_song2020lrb
 Warning--empty address in S6_song2020lrb
@@ -41,49 +48,51 @@ Warning--empty publisher in yang2025lpc
 Warning--empty address in yang2025lpc
 Warning--page numbers missing in both pages and numpages fields in yang2025lpc
 Warning--empty address in yang2023s3fifo
+Warning--empty publisher in yu2025pensieve
+Warning--empty address in yu2025pensieve
 Warning--empty publisher in zhang2024sieve
 Warning--empty address in zhang2024sieve
 Warning--empty publisher in zhou2021spitfire
 Warning--empty address in zhou2021spitfire
-You've used 26 entries,
+You've used 32 entries,
             5901 wiz_defined-function locations,
-            1491 strings with 21444 characters,
-and the built_in function-call counts, 35273 in all, are:
-= -- 4082
-> -- 1662
+            1524 strings with 23055 characters,
+and the built_in function-call counts, 43428 in all, are:
+= -- 4920
+> -- 2137
 < -- 0
-+ -- 560
-- -- 544
-* -- 2823
-:= -- 3693
-add.period$ -- 126
-call.type$ -- 26
-change.case$ -- 236
-chr.to.int$ -- 26
-cite$ -- 60
-duplicate$ -- 2942
-empty$ -- 2055
-format.name$ -- 648
-if$ -- 8302
-int.to.chr$ -- 2
++ -- 724
+- -- 700
+* -- 3536
+:= -- 4622
+add.period$ -- 156
+call.type$ -- 32
+change.case$ -- 299
+chr.to.int$ -- 30
+cite$ -- 75
+duplicate$ -- 3587
+empty$ -- 2506
+format.name$ -- 826
+if$ -- 10141
+int.to.chr$ -- 4
 int.to.str$ -- 1
-missing$ -- 116
-newline$ -- 314
-num.names$ -- 208
-pop$ -- 1200
+missing$ -- 140
+newline$ -- 381
+num.names$ -- 254
+pop$ -- 1483
 preamble$ -- 1
-purify$ -- 466
+purify$ -- 579
 quote$ -- 0
-skip$ -- 1046
+skip$ -- 1272
 stack$ -- 0
-substring$ -- 2431
-swap$ -- 300
+substring$ -- 2938
+swap$ -- 362
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 654
-warning$ -- 34
-while$ -- 170
+type$ -- 808
+warning$ -- 43
+while$ -- 206
 width$ -- 0
-write$ -- 545
-(There were 34 warnings)
+write$ -- 665
+(There were 43 warnings)

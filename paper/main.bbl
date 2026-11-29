@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{26}
+\begin{thebibliography}{32}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -46,6 +46,28 @@
 \urldef\tempurl%
 \url{https://doi.org/10.14778/1920841.1921017}
 \showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Chen, Al-Araby, Qiu, Chen, Vinayak, and Yang}{Chen et~al\mbox{.}}{2025a}]%
+        {chen2025lazypromotion}
+\bibfield{author}{\bibinfo{person}{Qinghan Chen}, \bibinfo{person}{Muhammad Haekal~Muhyidin Al-Araby}, \bibinfo{person}{Ziyue Qiu}, \bibinfo{person}{Zhuofan Chen}, \bibinfo{person}{Rashmi Vinayak}, {and} \bibinfo{person}{Juncheng Yang}.} \bibinfo{year}{2025}\natexlab{a}.
+\newblock \showarticletitle{Demystifying and Improving Lazy Promotion in Cache Eviction}.
+\newblock \bibinfo{journal}{\emph{Proc. {VLDB} Endow.}} \bibinfo{volume}{19}, \bibinfo{number}{4} (\bibinfo{year}{2025}), \bibinfo{pages}{549--562}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.14778/3785297.3785299}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Chen, He, Qu, Zhang, Yang, Chen, Zheng, Huai, and Chen}{Chen et~al\mbox{.}}{2025b}]%
+        {chen2025impress}
+\bibfield{author}{\bibinfo{person}{Weijian Chen}, \bibinfo{person}{Shuibing He}, \bibinfo{person}{Haoyang Qu}, \bibinfo{person}{Ruidong Zhang}, \bibinfo{person}{Siling Yang}, \bibinfo{person}{Ping Chen}, \bibinfo{person}{Yi Zheng}, \bibinfo{person}{Baoxing Huai}, {and} \bibinfo{person}{Gang Chen}.} \bibinfo{year}{2025}\natexlab{b}.
+\newblock \showarticletitle{{IMPRESS}: An Importance-Informed Multi-Tier Prefix {KV} Storage System for Large Language Model Inference}. In \bibinfo{booktitle}{\emph{23rd USENIX Conference on File and Storage Technologies (FAST)}}. \bibinfo{pages}{187--201}.
+\newblock
+\urldef\tempurl%
+\url{https://www.usenix.org/conference/fast25/presentation/chen-weijian-impress}
+\showURL{%
+\tempurl}
 
 
 \bibitem[\protect\citeauthoryear{Cheng, Liu, et~al\mbox{.}}{Cheng et~al\mbox{.}}{2025}]%
@@ -171,6 +193,31 @@
 \showDOI{\tempurl}
 
 
+\bibitem[\protect\citeauthoryear{Pan, Wang, Jia, Karakus, Zancato, Dao, Wang, and Netravali}{Pan et~al\mbox{.}}{2025b}]%
+        {pan2025marconi}
+\bibfield{author}{\bibinfo{person}{Rui Pan}, \bibinfo{person}{Zhuang Wang}, \bibinfo{person}{Zhen Jia}, \bibinfo{person}{Can Karakus}, \bibinfo{person}{Luca Zancato}, \bibinfo{person}{Tri Dao}, \bibinfo{person}{Yida Wang}, {and} \bibinfo{person}{Ravi Netravali}.} \bibinfo{year}{2025}\natexlab{b}.
+\newblock \showarticletitle{Marconi: Prefix Caching for the Era of Hybrid {LLMs}}. In \bibinfo{booktitle}{\emph{Proceedings of Machine Learning and Systems (MLSys)}}.
+\newblock
+\urldef\tempurl%
+\url{https://arxiv.org/abs/2411.19379}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{arXiv:2411.19379.}
+
+
+\bibitem[\protect\citeauthoryear{Pan, Patel, Hu, Shen, Guan, Li, Qin, Wang, and Ding}{Pan et~al\mbox{.}}{2025a}]%
+        {pan2025kvflow}
+\bibfield{author}{\bibinfo{person}{Zaifeng Pan}, \bibinfo{person}{Ajjkumar Patel}, \bibinfo{person}{Zhengding Hu}, \bibinfo{person}{Yipeng Shen}, \bibinfo{person}{Yue Guan}, \bibinfo{person}{Wan-Lu Li}, \bibinfo{person}{Lianhui Qin}, \bibinfo{person}{Yida Wang}, {and} \bibinfo{person}{Yufei Ding}.} \bibinfo{year}{2025}\natexlab{a}.
+\newblock \bibinfo{title}{{KVFlow}: Efficient Prefix Caching for Accelerating {LLM}-Based Multi-Agent Workflows}.
+\newblock \bibinfo{howpublished}{arXiv:2507.07400}.
+\newblock
+\urldef\tempurl%
+\url{https://arxiv.org/abs/2507.07400}
+\showURL{%
+\tempurl}
+
+
 \bibitem[\protect\citeauthoryear{Qin, Li, He, Zhang, Wu, Zheng, and Xu}{Qin et~al\mbox{.}}{2025}]%
         {qin2024mooncake}
 \bibfield{author}{\bibinfo{person}{Ruoyu Qin}, \bibinfo{person}{Zheming Li}, \bibinfo{person}{Weiran He}, \bibinfo{person}{Mingxing Zhang}, \bibinfo{person}{Yongwei Wu}, \bibinfo{person}{Weimin Zheng}, {and} \bibinfo{person}{Xinran Xu}.} \bibinfo{year}{2025}\natexlab{}.
@@ -182,6 +229,16 @@
 \tempurl}
 \newblock
 \shownote{Traces: github.com/kvcache-ai/Mooncake, FAST25-release.}
+
+
+\bibitem[\protect\citeauthoryear{Raasveldt, Holanda, Gubner, and M{\"u}hleisen}{Raasveldt et~al\mbox{.}}{2018}]%
+        {raasveldt2018fair}
+\bibfield{author}{\bibinfo{person}{Mark Raasveldt}, \bibinfo{person}{Pedro Holanda}, \bibinfo{person}{Tim Gubner}, {and} \bibinfo{person}{Hannes M{\"u}hleisen}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Fair Benchmarking Considered Difficult: Common Pitfalls in Database Performance Testing}. In \bibinfo{booktitle}{\emph{Proceedings of the Workshop on Testing Database Systems (DBTest)}}. \bibinfo{pages}{1--6}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3209950.3209955}
+\showDOI{\tempurl}
 
 
 \bibitem[\protect\citeauthoryear{Rodriguez, Yusuf, Lyons, Paz, Rangaswami, Liu, Zhao, and Narasimhan}{Rodriguez et~al\mbox{.}}{2021}]%
@@ -276,6 +333,16 @@
 \newblock
 \urldef\tempurl%
 \url{https://doi.org/10.1145/3600006.3613147}
+\showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Yu, Lin, and Li}{Yu et~al\mbox{.}}{2025}]%
+        {yu2025pensieve}
+\bibfield{author}{\bibinfo{person}{Lingfan Yu}, \bibinfo{person}{Jinkun Lin}, {and} \bibinfo{person}{Jinyang Li}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Stateful Large Language Model Serving with {Pensieve}}. In \bibinfo{booktitle}{\emph{Proceedings of the Twentieth European Conference on Computer Systems (EuroSys)}}. \bibinfo{pages}{144--158}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3689031.3696086}
 \showDOI{\tempurl}
 
 

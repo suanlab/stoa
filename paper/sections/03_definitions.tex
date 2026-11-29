@@ -44,10 +44,11 @@ block from a live one; the reference can. Their order is a tie rule, usually ite
 \paragraph{Convention 2: which hits count} Blocks are billed independently, although an engine reuses a block
 only behind its whole prefix: vLLM and SGLang stop matching a request at its first miss, so a cached block
 behind a missed one serves nothing. On our traces a block's id fixes its predecessor, without exception
-among 288{,}500 and 409{,}616 block positions, so every access to a block is an access to its prefix, and a
-policy whose priority grows with recency or count keeps a block's prefix at least as well placed as the
-block. Replayed in prefix order, LRU and Belady show no hit whose prefix missed at any tier size; an
-independent implementation checks the adaptive ones (\Cref{sec:reaction}). A simulator that counts every
+among 288{,}500 and 409{,}616 block positions, so every access to a block is an access to its prefix and a
+prefix's count is at least its block's (equal counts fall to a tie rule). Recency gives no such guarantee:
+a request touches its root first, so LRU makes the root the least recent block of its chain. Replayed in
+prefix order, LRU and Belady nonetheless show no hit whose prefix missed at any tier size, a property of these
+traces rather than of recency; an independent implementation checks the adaptive ones (\Cref{sec:reaction}). A simulator that counts every
 resident block as a hit can report what no engine serves (\Cref{sec:matching}).
 
 \paragraph{Convention 3: what a store costs} Our bill is additive: every read and every move adds its price,

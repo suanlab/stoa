@@ -92,5 +92,6 @@ and S3-FIFO, SIEVE and W-TinyLFU stay below that per-point best everywhere (\Cre
 
 {\sloppy\paragraph{Artifact} Every result in this paper except the GPU timings is regenerated on CPU, without a paid API, by the
 released package at \url{\artifacturl}; \texttt{make verify} re-derives each one from its stored result
-in a few minutes; \texttt{make reproduce-full} regenerates them from the public traces, \texttt{make reproduce-external} the Alibaba replication, and the block-move
-timings need a CUDA host (\texttt{measure\_tier\_costs.py}).\par}
+in a few minutes; \texttt{make reproduce-full} regenerates them from the public traces, \texttt{make reproduce-external} the Alibaba
+replication, \texttt{make reproduce-prefixsim} and \texttt{make reproduce-cori} the two external evaluators, and the
+timings and the serving replay need a CUDA host (\texttt{measure\_tier\_costs.py}, \texttt{serving\_replay/}).\par}

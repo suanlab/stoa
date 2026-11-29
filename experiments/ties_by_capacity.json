@@ -6,6 +6,7 @@
       0.05,
       0.1,
       0.25,
+      0.4,
       0.5,
       1.0,
       1.5
@@ -86,6 +87,29 @@
       "live_visible": 7248,
       "gpu_slots": 4569,
       "deadness_vs_futures_gap": 1.49
+    },
+    {
+      "trace": "conversation",
+      "scale": 0.4,
+      "fractions": {
+        "gpu": 0.04,
+        "cpu": 0.12,
+        "remote_rdma": 0.24
+      },
+      "captured_pct": {
+        "heuristic": 0.0,
+        "seen-once-last": 31.84,
+        "dead-known": 71.12,
+        "dead-first": 21.61,
+        "dead-last": 71.12,
+        "oracle": 100.0
+      },
+      "tie_rule_swing": 49.51,
+      "oracle_advantage_ms_per_request": 64.501,
+      "post_split_requests": 6016,
+      "live_visible": 7248,
+      "gpu_slots": 7311,
+      "deadness_vs_futures_gap": 0.0
     },
     {
       "trace": "conversation",
@@ -227,6 +251,29 @@
     },
     {
       "trace": "toolagent",
+      "scale": 0.4,
+      "fractions": {
+        "gpu": 0.04,
+        "cpu": 0.12,
+        "remote_rdma": 0.24
+      },
+      "captured_pct": {
+        "heuristic": 0.0,
+        "seen-once-last": 37.25,
+        "dead-known": 69.79,
+        "dead-first": 16.05,
+        "dead-last": 69.79,
+        "oracle": 100.0
+      },
+      "tie_rule_swing": 53.74,
+      "oracle_advantage_ms_per_request": 31.34,
+      "post_split_requests": 11805,
+      "live_visible": 4901,
+      "gpu_slots": 7332,
+      "deadness_vs_futures_gap": 0.0
+    },
+    {
+      "trace": "toolagent",
       "scale": 0.5,
       "fractions": {
         "gpu": 0.05,
@@ -362,6 +409,29 @@
       "live_visible": 11791,
       "gpu_slots": 1098,
       "deadness_vs_futures_gap": 30.84
+    },
+    {
+      "trace": "synthetic",
+      "scale": 0.4,
+      "fractions": {
+        "gpu": 0.04,
+        "cpu": 0.12,
+        "remote_rdma": 0.24
+      },
+      "captured_pct": {
+        "heuristic": 0.0,
+        "seen-once-last": 11.7,
+        "dead-known": 59.54,
+        "dead-first": 64.73,
+        "dead-last": 82.92,
+        "oracle": 100.0
+      },
+      "tie_rule_swing": 18.19,
+      "oracle_advantage_ms_per_request": 163.771,
+      "post_split_requests": 1997,
+      "live_visible": 11791,
+      "gpu_slots": 1756,
+      "deadness_vs_futures_gap": 23.38
     },
     {
       "trace": "synthetic",

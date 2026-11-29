@@ -331,8 +331,8 @@ if _el and _rs and _ct and _hz and _hzt:
     _dl = [L(t, "visible-dead-last", "tier") for t in PROD]
     claim("references, bold", f"\\textbf{{{_df[0]:.1f}\\%\nand {_df[1]:.1f}\\%}}", "", "evidence_ladder")
     claim("references dead-last, bold", f"reaches \\textbf{{{_dl[0]:.1f}\\% and {_dl[1]:.1f}\\%}}", "", "evidence_ladder")
-    claim("references, abstract", f"reaches\n{_df[0]:.1f}\\% and {_df[1]:.1f}\\% of a hindsight", "", "evidence_ladder")
-    claim("references dead-last, abstract", f"same reference reaches {_dl[0]:.1f}\\% and {_dl[1]:.1f}\\%", "",
+    claim("references, abstract", f"reference between {_df[0]:.1f}\\% and {_df[1]:.1f}\\% of a hindsight", "", "evidence_ladder")
+    claim("references dead-last, abstract", f"oracle's advantage and {_dl[0]:.1f}\\% and {_dl[1]:.1f}\\%", "",
           "evidence_ladder")
     claim("references, conclusion", f"reaches {min(_df):.0f}--{max(_df):.0f}\\% of\nthe oracle's advantage or "
           f"{min(_dl):.0f}--{max(_dl):.0f}\\%", "", "evidence_ladder")
@@ -377,7 +377,6 @@ if _el and _rs and _ct and _hz and _hzt:
     claim("prior, tier and all", f"It captures {_hp[0]:.1f}\\% and {_hp[1]:.1f}\\% with tier-only actions\n"
           f"({_ha[0]:.1f}\\% and {_ha[1]:.1f}\\% with all actions)", "", "hazard_prior*")
     claim("prior, intro", f"an estimated prior for new blocks {_hp[0]:.1f}\\% and {_hp[1]:.1f}\\%", "", "hazard_prior_tier")
-    claim("prior, abstract", f"({_hp[0]:.1f}\\% and {_hp[1]:.1f}\\% with an estimated", "", "hazard_prior_tier")
     assert abs(_hzv["synthetic"]) < 0.05, "the paper says the prior captures nothing on synthetic (tier-only)"
     # The estimate is tie-invariant by construction; assert it rather than trust it.
     for _rows in (_hz["rows"], _hzt["rows"]):
@@ -556,6 +555,13 @@ if _tc and _el and _ct:
     _one = {r["trace"]: r for r in _small}
     claim("one GPU's worth of slots", f"At a twentieth, {_one['conversation']['gpu_slots']} and "
           f"{_one['toolagent']['gpu_slots']} slots", "", "ties_by_capacity")
+    _node = {r["trace"]: r for r in _R if r["scale"] == 0.4}
+    _th = lambda n: f"{n:,}".replace(",", "{,}")                                    # noqa: E731
+    claim("eight-GPU node", f"At two fifths, {_th(_node['conversation']['gpu_slots'])} and "
+          f"{_th(_node['toolagent']['gpu_slots'])} slots, about one eight-GPU node's\nworth of KV, "
+          f"it is still {_node['conversation']['tie_rule_swing']:.1f} and {_node['toolagent']['tie_rule_swing']:.1f} points",
+          "", "ties_by_capacity")
+    assert all(_node[t]["deadness_vs_futures_gap"] == 0 for t in PROD), "the paper says deadness still equals every future"
     claim("swing and gap at one GPU", f"the swing is {_one['conversation']['tie_rule_swing']:.1f} and "
           f"{_one['toolagent']['tie_rule_swing']:.1f} points", "", "ties_by_capacity")
     claim("deadness short of futures at one GPU", f"knowing deadness falls "
@@ -1114,6 +1120,8 @@ if _cr:
           f"of the nine\ntraces, and moves the best period's runtime by up to {_ch['best_runtime_change_pct']:.1f}\\%", "",
           "cori_ties")
     assert _ch["best_runtime_change_pct"] > 2 * 3, "the paper says twice the 3% of Cori's headline"
+    claim("abstract: Cori", f"the tie order alone moves the best period's runtime by up to "
+          f"{_ch['best_runtime_change_pct']:.1f}\\%, twice its headline margin", "", "cori_ties")
 
 _pm = load("prefixsim_matching.json")
 if _pm:
@@ -1146,6 +1154,7 @@ if _pm:
     assert _cs("freeinference", K16, "belady_compute", True) < _cs("freeinference", K16, "lru", True), \
         "the paper says the compute-aware oracle falls below LRU on freeinference"
     _H = _pm["holes"]
+    assert _H["lru"]["share_requests_hit_after_hole"] == 0, "the paper says LRU's holes are all trailing"
     for a, h in _H.items():
         r = _PM[("freeinference", K16, a)]
         assert abs(h["hits_after_first_hole_share_of_blocks"] - (r["block_hit_ratio"] - r["prefix_block_hit_ratio"])) <= 1e-6, \
