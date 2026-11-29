@@ -1,5 +1,5 @@
 {
-  "pdf": "4d591b18131c528bf8931055e76496da35d8d02dcdffa496f53cf255d024b96b",
+  "pdf": "733102a6487353c116cfb883fb0d7c2f892a68a3e3e17c97d383a8f5c0a61e99",
   "sources": {
     "../docs/references.bib": "f92dcff9ce562ad771628e905deb0a33497b4980d0ba60dfef8357e276074176",
     "ACM-Reference-Format.bst": "0590db3b8d255a3af91982ab710f3ace5fcaa52434020c9af8a4f141b00b68f3",
@@ -28,13 +28,13 @@
     "sections/05a_evidence.tex": "da5fefb9fe29ad97696ce4afa9d110dad607e01e2282d7e2f4f95ebeba1e2e4b",
     "sections/05b1_arrival.tex": "71e8eba12110b760d402188c92b3293e86424fcb45bd27a19566e156e5c8659d",
     "sections/05b2_online.tex": "021a6d148d826abe656cbefdc8ff9246f9005b024aa25693f461c965691bc57e",
-    "sections/05c_reaction.tex": "97e1b9e5c4284b9450a20de974eb4fb472825a7d819506d84832fa1af5ad85d6",
+    "sections/05c_reaction.tex": "6483d4ba1d6c9e67b41ce9dffbc8a4be7436b4ba810347ddf6b38480762e0459",
     "sections/05f_serving.tex": "70354197e72b1c8d7e86543f4ba7633da7b83c921c9bb0f5844ae132351e14e7",
     "sections/05g_why.tex": "514740ee8be3def2736a269793d217d762c5602ea4d5499bbd52d579531a86c4",
     "sections/05h_matching.tex": "a5b492a552a26c8cd2df149b31fe7f82a011c83f1cee800fcf11e38b65d5fcc1",
     "sections/05i_contract.tex": "c49976f7ab7d5e1b093c162c4ee73eed377f55a9d20f546787f88e273007c7ea",
     "sections/06_lessons.tex": "4b9265ac19e5000ba6f6cb4d3b105513e214004aed5280464e9ee9ccbaeaddda",
-    "sections/07_limits.tex": "b470adae2e9e28562c85555e6a03ce610492e574222688ef2c04a5cd7a3c620e",
-    "sections/08_conclusion.tex": "76c710e05c8b0d416513b571ac749518d3247c662f87483c4d01ca6b6f6b54b7"
+    "sections/07_limits.tex": "087906579fe0730fde63f105cfd8ff42e7d955e6434cfc8feb1f269daa730ea3",
+    "sections/08_conclusion.tex": "4e5291c4d9f6568a58d07c27d477801c44e395faf63440a5e71b800c7f3c1456"
   }
 }

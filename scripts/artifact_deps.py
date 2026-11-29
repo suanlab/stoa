@@ -90,6 +90,7 @@ DEPENDS_ON = {
     "lrb_seeds.json": ("traces.py", "lrb.py", "eval/online.py", "mooncake.py"),
     "ties_by_capacity.json": ("traces.py", "sequential.py", "mooncake.py", "simulator.py", "environment.py", "eval/oracle.py"),
     "modern_baselines.json": ("eval/online.py", "modern.py", "mooncake.py", "traces.py", "simulator.py"),
+    "baseline_fairness.json": ("eval/online.py", "experts.py", "modern.py", "mooncake.py", "traces.py", "simulator.py"),
     "evidence_ladder.json": ("traces.py", "sequential.py", "mooncake.py", "simulator.py", "environment.py"),
     "measured_migration.json": (),
     "migration_ledger.json": ("traces.py", "sequential.py", "mooncake.py", "causal.py", "simulator.py", "environment.py", "credit.py", "eval/oracle.py", "gnn.py"),

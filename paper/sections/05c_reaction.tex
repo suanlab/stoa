@@ -7,9 +7,8 @@ open-ended conversation using LRU, LFU or a fill-once cache alone. Our LFU, like
 LeCaR and CACHEUS below, keeps a block's count after the block is evicted. Admitting the adaptive and learned
 policies below widens the per-operating-point envelope only to 76--99\% and 42--94\%.
 
-The interesting question is not the envelope --- that is an oracle over policies, not something anyone
-deploys --- but whether any \emph{single} policy attains it, and whether the adaptive designs built for
-exactly this situation beat plain rules. We therefore run the family: \textbf{ARC}~\cite{S7_megiddo2003arc},
+The envelope is an oracle over policies; the question is whether any \emph{single} policy attains it, and
+whether adaptive designs beat plain rules. We run the family: \textbf{ARC}~\cite{S7_megiddo2003arc},
 which shifts a recency/frequency split on ghost hits; \textbf{LeCaR}~\cite{S8_vietri2018lecar} and
 \textbf{CACHEUS}~\cite{S9_rodriguez2021cacheus}, which replace ARC's arithmetic update with regret-based
 multiplicative weights over two experts; and the learned \textbf{LRB}, which is reported separately below because its
@@ -19,7 +18,9 @@ numbers carry an implementation band the others do not (\Cref{tab:adaptive}).
 \centering\footnotesize
 \caption{Adaptive designs against the best pure rule. Percent of Belady's hit rate. ``Best pure'' is the best of LRU, LFU (counts kept
 after eviction) and a fill-once cache (which admits blocks until it is full and never evicts) at that operating point, itself a choice
-among policies, so the comparison is conservative for the adaptive designs.}
+among policies, so the comparison is conservative for the adaptive designs. LeCaR and CACHEUS draw their
+victim expert at random and are shown for seed 0; over ten seeds they move by at most 5.1 points, and no seed
+lifts an adaptive design more than 4.6 points above the best pure rule.}
 \label{tab:adaptive}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -41,9 +42,8 @@ toolagent    & 2\%  & 74.9 & 70.7 & \textbf{75.8} & 73.9 \\
 Across eight operating points and four designs, \textbf{the best adaptive or learned policy
 beats the best pure rule by at most 4.6 points of Belady}, and at the loosest tier by at most 0.1. Which
 design wins also moves: LeCaR at the tightest tier on both traces and ARC at 5\%; above that, ARC and
-then plain LRU on conversation, LeCaR on toolagent. That is the substantive finding --- not that these policies fail, but that on KV-block workloads
-the whole adaptive-replacement family collapses into a band a few points wide, well short of the oracle
-at the small tiers where the decision actually matters.
+then plain LRU on conversation, LeCaR on toolagent. On KV-block workloads the adaptive family collapses into
+a band a few points wide, well short of the oracle at the small tiers where the decision matters.
 
 The diagnostics suggest why. Every policy in this family adapts
 on a \emph{ghost hit} (a miss on a block it recently evicted), whether it updates a split (ARC) or
@@ -57,7 +57,8 @@ very mechanism adaptive replacement runs on.
 
 The designs built for one-hit wonders do no better. S3-FIFO~\cite{yang2023s3fifo},
 SIEVE~\cite{zhang2024sieve} and W-TinyLFU~\cite{einziger2017tinylfu}, reimplemented from their papers
-(W-TinyLFU with exact, periodically halved counts in place of its sketch), stay below the best pure rule at
+(W-TinyLFU with exact, periodically halved counts in place of its sketch, which scores 2.5 to 8.8 points
+higher than a 4-bit Count-Min sketch), stay below the best pure rule at
 all eight operating points, by 0.1 to 8.9 points of Belady; the closest is W-TinyLFU at the tightest tier.
 Quick demotion does what it was designed for: at the tightest tier S3-FIFO and W-TinyLFU beat LRU and ARC on
 both traces. What they do not beat is the best plain rule chosen per operating point, and we did not
@@ -71,7 +72,10 @@ frequency, score up to 16.8 and 15.7 lower, and its S3-FIFO 17.3 lower at the la
 this section therefore hold for frequency that remembers evicted blocks. With counts dropped on eviction, the
 best plain rule at the 2\% tier falls to 26.7\% and 69.5\% of Belady, the adaptive family beats it there by
 up to 8.5 points, and S3-FIFO beats it on both traces; from the 5\% tier up the two implementations agree, the
-adaptive gain staying within 3.9 points and no one-hit-wonder design beating the best plain rule. Counting
+adaptive gain staying within 3.9 points and no one-hit-wonder design beating the best plain rule. A bounded
+memory recovers most of the difference: keeping the counts of one cache's worth of evicted blocks, as ARC
+keeps its ghosts, lifts our LFU at the 2\% tier from 26.5\% and 69.3\% of Belady to 30.9\% and 71.2\%, and
+four caches' worth to 38.1\% and 74.2\%, against 39.8\% and 74.9\% with every count kept. Counting
 only the hits before a request's first miss moves libCacheSim's ARC, LeCaR, S3-FIFO and SIEVE by at most 0.3
 points on these traces, CACHEUS by 2.5 and W-TinyLFU by 8.9.
 

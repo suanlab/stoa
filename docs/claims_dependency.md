@@ -3382,3 +3382,28 @@ propositions).
   still 31.
 - **Not done:** separate tables for S3-FIFO/SIEVE/W-TinyLFU, the 48–63 range and the Alibaba ladder. The body
   ends on page 12 with about 7 lines to spare, and those numbers are in the text.
+
+## BS. Seeds and baseline fairness for the reaction comparison (simulated-panel item 9)
+
+- **Script and registration.** `run_baseline_fairness.py`, registered in its docstring and committed before the
+  run (commit "Register the seeds and baseline-fairness run").
+- **Both registered predictions failed.**
+  - *Registered:* the best adaptive design leads the best pure rule by at most 5 points once perfect LFU is
+    replaced by an LFU with a one-cache ghost list. *Measured:* 12.2 points (conversation, 2% tier, LeCaR at its
+    best seed against 30.9%). This is not like for like: our LeCaR's own LFU expert still keeps every count.
+    The paper already reports the like-for-like case through libCacheSim, where both forget and the gap is 8.5.
+    The bounded ghost result is therefore reported as what a bounded memory recovers, not as a new gap.
+  - *Registered:* a 4-bit Count-Min sketch moves W-TinyLFU by at most 2 points. *Measured:* 2.5–8.8 points,
+    always lower. The exact-count version in the table favours W-TinyLFU, which strengthens "stays below the
+    best pure rule".
+- **What the paper now says (§8.2 and Table `tab:adaptive`):**
+  - *Seeds.* LeCaR and CACHEUS move by at most 5.1 points over ten seeds; seed 0 reproduces the table exactly
+    (asserted in the checker). No seed lifts an adaptive design more than 4.6 points above the best pure rule,
+    so the "at most 4.6 points" claim holds for every seed.
+  - *Bounded ghost LFU at the 2% tier.* Keeping counts for one cache of evicted blocks gives 30.9% and 71.2% of
+    Belady; four caches give 38.1% and 74.2%; perfect LFU gives 39.8% and 74.9%. From the 5% tier up, LRU is the
+    best pure rule and the LFU variant does not matter.
+  - *W-TinyLFU.* The exact counts favour it by 2.5–8.8 points.
+- **Validation.** `tests/test_baseline_fairness.py` checks that an unbounded ghost list reproduces
+  `simulate_fast`'s LFU exactly.
+- **Not done:** p99/TPOT/throughput for the replays (item 9's optional part); the replays log TTFT only.

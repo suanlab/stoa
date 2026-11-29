@@ -1162,6 +1162,28 @@ if _pm:
           "tightest cache", "", "prefixsim_matching")
 
 # --- an independent implementation of the reaction policies (section 5.9; notebook BL) --------------
+_bf = load("baseline_fairness.json")
+if _bf:
+    print("\nseeds and baseline fairness (baseline_fairness.json)")
+    _bs = _bf["summary"]
+    _rr = load("reactive_real_full_lrb.json")
+    for r in _bf["rows"]:                                   # seed 0 is the table's run (4-decimal rounding)
+        t0 = next(x for x in _rr["traces"][r["trace"]]["rows"] if abs(x["cache_frac"] - r["cache_frac"]) < 1e-9)
+        for a in ("lecar", "cacheus"):
+            assert abs(100 * t0[f"{a}_over_belady"] - r["seeds"][a]["seed0"]) < 0.006, (r["trace"], a)
+    claim("adaptive seeds", f"over ten seeds they move by at most {_bs['max_seed_spread_pts']:.1f} points, and no seed\nlifts "
+          f"an adaptive design more than {_bs['max_lead_perfect']:.1f} points above the best pure rule", "", "baseline_fairness")
+    _sk = [-r["sketch_minus_exact"] for r in _bf["rows"]]
+    assert min(_sk) > 0, "the paper says the exact counts favour W-TinyLFU at every operating point"
+    claim("W-TinyLFU sketch", f"which scores {min(_sk):.1f} to {max(_sk):.1f} points\nhigher than a 4-bit Count-Min sketch",
+          "", "baseline_fairness")
+    _BF = {(r["trace"], r["cache_frac"]): r for r in _bf["rows"]}
+    _g = lambda k: [_BF[(t, 0.02)]["lfu_ghost"][k] for t in ("conversation", "toolagent")]   # noqa: E731
+    _pf = [_BF[(t, 0.02)]["lfu_perfect"] for t in ("conversation", "toolagent")]
+    claim("ghost LFU", f"from {_g('0')[0]:.1f}\\% and {_g('0')[1]:.1f}\\% of Belady to {_g('1')[0]:.1f}\\% and "
+          f"{_g('1')[1]:.1f}\\%, and\nfour caches' worth to {_g('4')[0]:.1f}\\% and {_g('4')[1]:.1f}\\%, against "
+          f"{_pf[0]:.1f}\\% and {_pf[1]:.1f}\\% with every count kept", "", "baseline_fairness")
+
 _pq, _rq, _mq = load("prefixsim_mooncake.json"), load("reactive_real_full_lrb.json"), load("modern_baselines.json")
 if _pq and _rq and _mq:
     print("\nlibCacheSim on our traces (prefixsim_mooncake.json)")
@@ -1477,7 +1499,7 @@ REQUIRED = ("reactive_real_full_lrb.json", "headroom_by_length.json", "lrb_retra
             "hazard_prior.json", "hazard_prior_tier.json", "hazard_prior_rescaled.json",
             "hazard_prior_tier_rescaled.json", "online_admission.json", "bailian_hazard_birthx.json",
             "reactive_cost.json", "measured_migration.json", "migration_ledger.json",
-            "evidence_ladder.json", "reuse_split.json", "ceiling_ties.json", "modern_baselines.json",
+            "evidence_ladder.json", "reuse_split.json", "ceiling_ties.json", "modern_baselines.json", "baseline_fairness.json",
             "evidence_ladder_bailian.json", "prefix_validity.json", "serving_tiers_a100.json",
             "measured_table.json", "irm_departure.json", "irm_departure_bailian.json", "eval_window.json",
             "age_rules.json", "age_rules_bailian.json", "ski_rental.json", "reservation.json",

@@ -4,8 +4,8 @@
 Three questions about Table `tab:adaptive` (run_reactive_real.py, seed 0, one LFU):
 
   seeds     LeCaR and CACHEUS draw their victim expert at random. Rerun both with seeds 0-9 at the same
-            eight operating points and report min, mean and max over Belady. The table's seed-0 value
-            must lie in the band (asserted).
+            eight operating points and report min, mean and max over Belady. check_paper_numbers.py asserts
+            that seed 0 reproduces the table's committed values.
   lfu       The "best pure" rule includes an LFU that keeps every block's count forever (perfect LFU),
             which no bounded cache can afford, and which makes the comparison conservative for the
             adaptive designs. Replace it by an LFU that keeps counts only for resident blocks plus a
@@ -180,11 +180,6 @@ def main() -> int:
             print(json.dumps(row), flush=True)
     reg = {"lead_over_pure_ghost1_le_5": all(r["lead_over_pure_ghost1"] <= 5 for r in rows),
            "sketch_within_2": all(abs(r["sketch_minus_exact"]) <= 2 for r in rows)}
-    seed0 = json.loads((ROOT / "experiments" / "reactive_real_full_lrb.json").read_text())
-    for r in rows:
-        t0 = next(x for x in seed0["traces"][r["trace"]]["rows"] if abs(x["cache_frac"] - r["cache_frac"]) < 1e-9)
-        for a in ("lecar", "cacheus"):
-            assert abs(100 * t0[a] / t0["belady"] - r["seeds"][a]["seed0"]) < 0.01, (r["trace"], a)
     out = {"config": {"traces": TRACES, "cache_fracs": list(FRACS), "seeds": list(SEEDS),
                       "ghost_mults": list(GHOSTS), "metric": "percent of Belady's hit rate",
                       "sketch": "Count-Min, 4 rows, width next pow2 >= C, 4-bit, halved every 10*C accesses"},

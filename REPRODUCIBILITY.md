@@ -26,7 +26,7 @@ recomputed from them on CPU. The GPU environment that produced them is in `requi
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt   # every package pinned, transitive ones included
 pip install -e . --no-deps             # the package itself, without re-resolving the pins
-pytest -q                    # 329 tests, ~3 min; torch-gated tests skip cleanly without torch
+pytest -q                    # 332 tests, ~3 min; torch-gated tests skip cleanly without torch
 
 # Or, without the lock (looser, not the reference versions):
 #   pip install -e ".[dev,rl,eval,figures]"
@@ -193,6 +193,7 @@ Checking while logged in tests your own access, not a reviewer's.
 | **The tie rule in a published evaluator outside KV caching** (§5.2, §BP): Cori (IPDPS'21) at GTkernel/cori-sim@ca2ef92, unmodified, under Python 2.7 / numpy 1.16.5, on its nine bundled traces; only the order among pages with equal binned counts changes (published unstable argsort, first-touch first, last first, five random). The cut falls inside a tie in 1,885 of 1,970 over-capacity periods; slowdowns move by up to 55.0 points; the best period moves on 6 of 9 traces; the best period's runtime by up to 6.4% (the paper's headline gap is 3%) | `make reproduce-cori` (clone + ~1 h on 48 cores; a Python 2.7 with numpy); `run_cori_tie_audit.py` alone re-derives the summary | `experiments/cori_ties.json` |
 | **Store admission inside a serving stack** (§7.2, §BM): a 1,200-request slice of Alibaba traceA (400 warm-up) and a 600-request slice (200) replayed open-loop into vLLM 0.11 + DeepSeek-R1-Distill-Llama-8B on one RTX A6000 (PCIe Gen3), fresh server per run, host tier 40 or 120 GB, through LMCache 0.3.9 (store blocks the step) or vLLM's OffloadingConnector (asynchronous), with store-all / clairvoyant oracle / store-none sent per request; registered predictions held: the blocking path's oracle gain exceeds the store time it removes and grows with load, the asynchronous path's is under 5% where both rules reach the same host hit ratio (120 GB). Per-block prices on that GPU from `measure_serving_tiers.py`: store 8.3, load 5.5, recompute 73.1 ms. A second engine, SGLang 0.5.10.post1 HiCache with the same GPU pool: its three write policies; three of four registered predictions failed because `write_through_selective` counts a request's own completion as a second access; storing at completion rather than at creation lowers mean TTFT by 8.8% (median 17–23%; three runs) at 120 GB / 0.35x with equal hits. Replicates at 120 GB / 0.35x move a cell 0.8–5.8% | raw runs: `scripts/serving_replay/make_workload.py` (workloads from `data/bailian_qwen_traceA_blksz_16.jsonl`; digests in the artifact), then `STOA_ENV=… STOA_HF=… [SGL_ENV=… CUDA_HOME=…] scripts/serving_replay/matrix.sh {1,2,sgl,rep} DIR` on a CUDA host (~13 h); summary: `python3 scripts/run_write_contract.py [--collect DIR]` | `experiments/write_contract_a6000.json` |
 | **Modern baselines** (§V-E, §BB): S3-FIFO, SIEVE, W-TinyLFU beside Belady, LRU and ARC at the four tier sizes; never above the best plain rule | `python3 scripts/run_modern_baselines.py` (~1 min) | `experiments/modern_baselines.json` |
+| **Seeds and baseline fairness** (§8.2, §BS): LeCaR/CACHEUS over ten seeds, LFU with a bounded ghost list, W-TinyLFU with a 4-bit Count-Min sketch | `python3 scripts/run_baseline_fairness.py` (~3 min) | `experiments/baseline_fairness.json` |
 | **Exposure confound**: blocks arriving in the first quarter see 2.3–4.6x the future reuse of the last quarter; arrival order alone predicts reuse at AUC 0.55–0.58; the leaky design's training labels had 34.3% / 46.3% of their mass after the cut | `python3 scripts/run_arrival_diagnostics.py` | `experiments/arrival_diagnostics.json` |
 | **Cost-weight sensitivity**: unreachable share 79.3–97.1% under tenfold changes to λ_L and λ_B, one at a time | `python3 scripts/run_weight_sensitivity.py` | `experiments/weight_sensitivity.json` |
 | **Belief controls**: a constant score must not beat a learned one (it did, until `quantile_match` was given mid-rank tie handling) | `python3 scripts/run_belief_controls.py` | `experiments/belief_controls.json` |
@@ -263,7 +264,7 @@ not just in prose:
 | Retracted values must not appear outside a retracting paragraph | `stoa.verify.unmarked_superseded(scope="paragraph")` — the 68 numeric checks are *presence* tests; with 90% and 53% injected into the abstract every one still passed (§AH) |
 | **Every guard above is itself tested**, in both directions | `tests/test_verify.py`, 73 tests, mutation-checked — four guards had lived in a script with no tests, where a refactor could delete one silently (§AG) |
 
-`pytest -q` runs all **329** tests, including the leakage guards and the fast/reference equivalence
+`pytest -q` runs all **332** tests, including the leakage guards and the fast/reference equivalence
 check, in about 2 min 45 s.
 
 ## 7. Known limitations
@@ -289,7 +290,7 @@ The claim table above is complete but not ordered by cost. These four commands a
 cheapest first. The first needs no data, no network and no credentials.
 
 ```bash
-make verify           # ~4 min   329 tests + every paper number against its artifact
+make verify           # ~4 min   332 tests + every paper number against its artifact
 make data-check       # instant  are the traces present and the right length?
 make reproduce-fast   # ~40 min  the central claims, regenerated from the Mooncake traces
 make reproduce-full   # ~6 h     the above plus the LRB hyperparameter sweep
