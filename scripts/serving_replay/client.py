@@ -7,6 +7,8 @@ Store policies, sent per request in `kv_transfer_params` (each connector reads i
   store-none  skip the store of every request
   oracle      skip the store of a request iff it creates no block read again later in the slice
   long-prompt skip the store of a request shorter than 2,048 tokens (a causal rule; notebook BM)
+  static, prior  send the request's admitted block indices from --store-plan (plan_static.py), for a static
+              host tier (staticstore_connector.py; notebook BR)
 Usage: client.py WORKLOAD.jsonl OUT.jsonl --url http://127.0.0.1:8100 --model M --speed 1.0 --policy oracle
 """
 from __future__ import annotations
@@ -24,12 +26,17 @@ def skip(row, policy):
             or (policy == "long-prompt" and len(row["prompt"]) < 2048))
 
 
+PLAN = {}
+
+
 async def one(session, url, model, row, policy, t_start, out):
     await asyncio.sleep(max(0.0, t_start + row["t_sched"] - time.perf_counter()))
     body = {"model": model, "prompt": row["prompt"], "max_tokens": row["max_tokens"], "temperature": 0.0,
             "ignore_eos": True, "stream": True}
     if skip(row, policy):
         body["kv_transfer_params"] = {"lmcache.skip_save": True, "stoa.skip_store": True}
+    elif policy in ("static", "prior"):
+        body["kv_transfer_params"] = {"stoa.store_blocks": PLAN[policy].get(str(row["i"]), [])}
     sent = time.perf_counter()
     ttft, n_chunks, err = None, 0, None
     try:
@@ -79,8 +86,12 @@ def main() -> int:
     ap.add_argument("--url", default="http://127.0.0.1:8100")
     ap.add_argument("--model", required=True)
     ap.add_argument("--speed", type=float, default=1.0)
-    ap.add_argument("--policy", choices=("store-all", "store-none", "oracle", "long-prompt"), required=True)
-    asyncio.run(main_async(ap.parse_args()))
+    ap.add_argument("--policy", choices=("store-all", "store-none", "oracle", "long-prompt", "static", "prior"), required=True)
+    ap.add_argument("--store-plan", default="")
+    a = ap.parse_args()
+    if a.policy in ("static", "prior"):
+        PLAN.update(json.load(open(a.store_plan)))
+    asyncio.run(main_async(a))
     return 0
 
 

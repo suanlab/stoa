@@ -29,6 +29,11 @@ case $CONN in
     # 2 MiB per 16-token block for this model (32 layers x 8 KV heads x 128 x 2 x bf16 x 16 tokens)
     NB=$(( CPU_GB * 1024 / 2 ))
     ARGS+=(--kv-transfer-config "{\"kv_connector\":\"SkipStoreOffloadingConnector\",\"kv_connector_module_path\":\"skipstore_connector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"num_cpu_blocks\":$NB}}") ;;
+  offstatic)
+    # the offloading connector with a static host tier for POLICY static / prior (notebook BR)
+    NB=$(( CPU_GB * 1024 / 2 ))
+    export STOA_HOST_POLICY=static
+    ARGS+=(--kv-transfer-config "{\"kv_connector\":\"StaticStoreOffloadingConnector\",\"kv_connector_module_path\":\"staticstore_connector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"num_cpu_blocks\":$NB}}") ;;
   *) echo "unknown connector $CONN"; exit 2 ;;
 esac
 # wait until the GPU holds no other memory (a just-stopped process can take a while to release it)
@@ -51,4 +56,4 @@ for _ in $(seq 1 180); do
   sleep 2
 done
 $PY "$HERE/client.py" "$WL" "$OUT/$TAG.jsonl" --url "http://127.0.0.1:$PORT" --model m --speed "$SPEED" \
-    --policy "$POLICY" | tee "$OUT/$TAG.summary.json"
+    --policy "$POLICY" ${STOA_PLAN:+--store-plan "$STOA_PLAN"} | tee "$OUT/$TAG.summary.json"
