@@ -82,6 +82,15 @@
     "simulator.py": "9efcbde0ab8d4f4330cbb1886ff560419baa62591b59a7a8154050b558a92359",
     "traces.py": "9b0d127bca5bc1db76d5818916c2b668f4fe9c10768b06acd77e9eef49999ccb"
   },
+  "baseline_fairness.json": {
+    "eval/online.py": "6313a4406f7e851574a74fc69fd877975de4667a81c4d1658ab8a8c7447630cb",
+    "experts.py": "3d94173ad5bc6f3ac4af62fe163083ae36866a275a72aeb602bf183d76cde165",
+    "modern.py": "7657d499bef0f0b4a7c996672459bd3d126aa7e7df3f4da6fd0cbcb491e1efff",
+    "mooncake.py": "f082d010bd27e66fa3a37ad3828195c39fc38812e3af46f568eac264343d3dc1",
+    "scripts/run_baseline_fairness.py": "40239e8b79fb5b8e26874c8649842d71281d15ca5e39ef4610dc1d6f755e8998",
+    "simulator.py": "9efcbde0ab8d4f4330cbb1886ff560419baa62591b59a7a8154050b558a92359",
+    "traces.py": "9b0d127bca5bc1db76d5818916c2b668f4fe9c10768b06acd77e9eef49999ccb"
+  },
   "belief_controls.json": {
     "mooncake.py": "f082d010bd27e66fa3a37ad3828195c39fc38812e3af46f568eac264343d3dc1",
     "scripts/run_belief_controls.py": "61b2e0283c064d2c5fe92a82d70257dc1060519bd3f91de36b948f48758a95d4",
