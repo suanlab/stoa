@@ -316,7 +316,11 @@ def fig_price():
                                if led == "reread" else None))
     ax.axhline(0, color=INK, lw=0.8)
     ax.set_xscale("log")
-    ax.set_ylim(-120, 100)
+    ax.set_yscale("symlog", linthresh=100, linscale=2)          # linear in [-100, 100]: the crossing; log below:
+    ax.set_ylim(-1500, 100)                                       # the measured band reaches about -830%
+    ax.axhline(-100, color=MUTED, lw=0.6, ls=":")
+    ax.set_yticks([100, 50, 0, -50, -100, -300, -1000])
+    ax.set_yticklabels(["100", "50", "0", "$-$50", "$-$100", "$-$300", "$-$1000"], fontsize=7)
     ax.set_xlabel("price of a move (x one read + one write)", fontsize=8)
     ax.set_ylabel("% of oracle's advantage", fontsize=8)
     ax.grid(True, axis="y")

@@ -13,9 +13,14 @@ exactly this situation beat plain rules. We therefore run the family: \textbf{AR
 which shifts a recency/frequency split on ghost hits; \textbf{LeCaR}~\cite{S8_vietri2018lecar} and
 \textbf{CACHEUS}~\cite{S9_rodriguez2021cacheus}, which replace ARC's arithmetic update with regret-based
 multiplicative weights over two experts; and the learned \textbf{LRB}, which is reported separately below because its
-numbers carry an implementation band the others do not.
+numbers carry an implementation band the others do not (\Cref{tab:adaptive}).
 
-\begin{center}\small
+\begin{table}[t]
+\centering\footnotesize
+\caption{Adaptive designs against the best pure rule. Percent of Belady's hit rate. ``Best pure'' is the best of LRU, LFU (counts kept
+after eviction) and a fill-once cache (which admits blocks until it is full and never evicts) at that operating point, itself a choice
+among policies, so the comparison is conservative for the adaptive designs.}
+\label{tab:adaptive}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 trace & tier & best pure & ARC & LeCaR & CACHEUS \\
@@ -31,13 +36,9 @@ toolagent    & 2\%  & 74.9 & 70.7 & \textbf{75.8} & 73.9 \\
              & 20\% & 99.3 & 96.3 & \textbf{99.3} & 97.6 \\
 \bottomrule
 \end{tabular}
-\end{center}
-\noindent{\footnotesize Percent of Belady's hit rate. ``Best pure'' is the best of LRU, LFU (counts kept
-after eviction) and a fill-once cache (which admits blocks until it is full and never evicts) at that operating point, itself a choice
-among policies, so the comparison is conservative for the adaptive designs.}
+\end{table}
 
-\medskip
-\noindent Across eight operating points and four designs, \textbf{the best adaptive or learned policy
+Across eight operating points and four designs, \textbf{the best adaptive or learned policy
 beats the best pure rule by at most 4.6 points of Belady}, and at the loosest tier by at most 0.1. Which
 design wins also moves: LeCaR at the tightest tier on both traces and ARC at 5\%; above that, ARC and
 then plain LRU on conversation, LeCaR on toolagent. That is the substantive finding --- not that these policies fail, but that on KV-block workloads
@@ -83,9 +84,14 @@ labels.
 
 Our first version measured random eviction: capping the training buffer by truncating it to its tail, where
 censored rows arrive in bursts, left every label identical from the third retrain on (\Cref{sec:lessons}). Two
-defensible repairs disagree, so we report a band:
+defensible repairs disagree, so we report a band (\Cref{tab:lrb}).
 
-\begin{center}\small
+\begin{table}[t]
+\centering\footnotesize
+\caption{LRB, repaired, against ARC. Percent of Belady, seed 0. The band spans two repairs of the truncation bug: subsampling
+all accumulated rows, and dropping rows older than the memory window first. We adopt the second, which is
+what a ``sliding memory window'' means.}
+\label{tab:lrb}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 trace & tier & LRB (repaired) & ARC & below ARC? \\
@@ -101,13 +107,9 @@ toolagent    & 2\%  & 68.8--69.0 & 70.7 & yes \\
              & 20\% & 94.6--94.9 & 96.3 & yes \\
 \bottomrule
 \end{tabular}
-\end{center}
-\noindent{\footnotesize Percent of Belady, seed 0. The band spans two repairs of the truncation bug: subsampling
-all accumulated rows, and dropping rows older than the memory window first. We adopt the second, which is
-what a ``sliding memory window'' means.}
+\end{table}
 
-\medskip
-\noindent \textbf{What the band supports.} The two repairs agree to within 2.1 points at every operating
+\textbf{What the band supports.} The two repairs agree to within 2.1 points at every operating
 point, and with seed 0 LRB is below ARC at all eight operating points under both. LRB samples its
 eviction candidates and training rows at random, so we reran both repairs with ten seeds at the 2\% tier,
 where the margins are smallest. The criterion we registered kept the ordering only if no seed reached ARC;

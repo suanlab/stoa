@@ -3359,3 +3359,26 @@ propositions).
 - The artifacts for the ranker ladder (`capacity_ladder_fixed.json`) and calibration
   (`calibration_sensitivity.json`) remain, uncited.
 - The paper is now tier-only throughout.
+
+**Item 8, presentation.**
+- **Abstract:** 312 words down to 241. Each convention keeps one number and its condition. Every checked
+  substring is unchanged.
+- **Tables:** the four inline tabulars are now numbered, captioned tables, with their footnote text moved into
+  the captions:
+  - `tab:parts`: what the oracle knows, in parts (§5.3);
+  - `tab:prices`: TTFT by where the prefix is held (§7.1);
+  - `tab:adaptive`: the adaptive designs (§8.2);
+  - `tab:lrb`: LRB (§8.2).
+- **Fig. `fig:price` (the panel's Fig. 4).** The y axis stopped at −120%, while inside the measured band the
+  lines reach about −140% to −830%. It is now symlog: linear above −100% (dotted line), logarithmic below,
+  down to −1500%.
+- **Algorithm 1 (§3)** gives the pseudocode for:
+  - `Greedy`, the heuristic, the oracle and the tie-rule reference;
+  - the seen-once rule and the estimated prior;
+  - the online replay with its five move ledgers, written from `run_reactive_cost.py` and
+    `run_physical_ledger.py`.
+- **Table 3 (defects) condensed**, which made room for the algorithm. The counts are unchanged: "believing a
+  report" (1) and "unverified interventions" (1) are merged into "unverified reports" (2), and the total is
+  still 31.
+- **Not done:** separate tables for S3-FIFO/SIEVE/W-TinyLFU, the 48–63 range and the Alibaba ladder. The body
+  ends on page 12 with about 7 lines to spare, and those numbers are in the text.

@@ -70,10 +70,12 @@ id, also unstated.
 
 \subsection{Knowing which seen blocks are dead is most of the prize}
 \label{sec:ladder}
-Separating what the oracle knows into parts, each billed at the true cost (tier-only, split 0.5; the
-last three rows are clairvoyant):
+\Cref{tab:parts} separates what the oracle knows into parts, each billed at the true cost.
 
-\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{What the oracle knows, in parts: percent of the oracle's advantage over the frequency heuristic each part captures (tier-only, split 0.5). The last three rows are clairvoyant.}
+\label{tab:parts}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 & conv. & tool. & synth. \\
@@ -87,10 +89,9 @@ visible futures, dead last & 77.8 & 76.2 & 84.1 \\
 oracle & 100 & 100 & 100 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-\medskip
-\noindent On the production traces, knowing only \emph{which} visible blocks are dead is worth as
+On the production traces, knowing only \emph{which} visible blocks are dead is worth as
 much as knowing every visible block's future, to the hundredth of a point. That is a regime, not a law.
 Here the 7{,}248 and 4{,}901 live visible blocks fit in the GPU tier's 18{,}279 and 18{,}330 slots, so their
 order cannot matter. Shrinking the tiers until up to eight times as many live blocks as GPU slots remain

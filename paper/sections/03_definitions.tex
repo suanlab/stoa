@@ -37,7 +37,7 @@ $\ell_1<\ell_2<\ell_3<\ell_4$ the tiers' read latencies, with capacities of $c_1
 unbounded. A placement $x$ maps blocks to tiers with $|x^{-1}(t)|\le c_t$ and costs
 $C(x)=\lambda_L\sum_b n_b\,\ell_{x(b)}$ (the context term does not depend on the tier). A split-time policy sees
 the requests before the split and outputs a belief $\beta_b\ge0$ per block; $\mathrm{greedy}(\beta,\rho)$
-places blocks in decreasing $\beta$, ties in an order $\rho$, fastest tier first.
+places blocks in decreasing $\beta$, ties in an order $\rho$, fastest tier first (\Cref{alg:rules}).
 
 \noindent\textbf{Proposition 1.} $\mathrm{greedy}(n,\rho)$ minimizes $C$ for every $\rho$. \emph{Proof.} Moving a
 block with more future accesses into a faster tier in exchange for one with fewer never raises $C$
@@ -73,11 +73,33 @@ resident block as a hit can report what no engine serves (\Cref{sec:matching}).
 with no overlap, queueing or batching. In a serving stack, what a store costs a request depends on the
 connector's write path (\Cref{fig:conventions}c), and under load it is not a constant (\Cref{sec:writepath}).
 
+\begin{algorithm}[t]
+\footnotesize
+\caption{Static rules and the move ledger. $k_b$: accesses before the split (0 for a new block); $n_b$:
+billable accesses at or after it.}
+\label{alg:rules}
+\begin{algorithmic}[1]
+\State \Call{Greedy}{$\beta,\rho$}: sort blocks by $\beta$ descending, ties in order $\rho$; fill tiers fastest first
+\State heuristic $=$ \Call{Greedy}{$k$, item order}; oracle $=$ \Call{Greedy}{$n$, any} \Comment{Prop.~1}
+\State reference $=$ \Call{Greedy}{$n\cdot[k{>}0]$, dead visible blocks before \emph{or} after new} \Comment{Conv.~1}
+\State seen-once rule: heuristic with $k{=}1$ behind new; estimated prior: new between $k{=}2$ and $k{=}3$
+\Statex \emph{Online replay, ledger $L$, moves priced at $\alpha$ times $L$'s price:}
+\State start from the heuristic's placement of the visible blocks; cost $\gets 0$
+\For{each access to a block $b$ at or after the split, in time order}
+  \State \textbf{if} $b$ is created here: place it as the policy says (not billed); \textbf{if} $L=$ write-through, cost $\mathrel{+}= \alpha\lambda_L\ell_2$
+  \State \textbf{else}: cost $\mathrel{+}= \lambda_L\ell_{\mathrm{tier}(b)}$, and the policy may promote $b$
+  \State \textbf{for} each move $s\to d$ this causes, cascades included: cost $\mathrel{+}= \alpha\,\Call{Price}{s,d,L}$
+\EndFor
+\State \Call{Price}{}: reread $\lambda_L(\ell_s{+}\ell_d)$; exclusive: a promotion pays $\lambda_L\ell_d$ only; retained:
+also a demotion onto a clean copy is free; write-through: also a demotion from tier 1 to 2 is free; zero: 0
+\end{algorithmic}
+\end{algorithm}
+
 \paragraph{Online replay and the price of a move} Static placements are one capacity-constrained
 assignment over the evaluation window. Online policies replay the post-split accesses from the same
 starting state, the heuristic's placement of the visible blocks, and pay for every move between tiers.
 We bill a move five ways (\Cref{sec:online}): one read from the source plus one write to the destination;
 the same with a promotion's read credited to the serving access that caused it; with clean lower copies
 kept, so demoting onto one is free; with every block written through to host memory at creation; and
-free. We also measured what a move costs on one GPU host. Every block stays in some tier, with no
+free (\Cref{alg:rules}). We also measured what a move costs on one GPU host. Every block stays in some tier, with no
 discard-and-recompute action.

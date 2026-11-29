@@ -7,9 +7,14 @@ measure per-block prices in a stack, then replay store admission inside it.
 \subsection{What a serving stack measures}
 \label{sec:serving}
 We ran an 8B-class model with the Llama-3-8B attention shape (DeepSeek-R1-Distill-Llama-8B) in vLLM 0.11
-with LMCache 0.3.9 on the same A100 host, and timed the first token for a prefix held in each place:
+with LMCache 0.3.9 on the same A100 host, and timed the first token for a prefix held in each place (\Cref{tab:prices}).
 
-\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Time to first token by where the prefix is held. Median time to first token (ms) over seven fresh prefixes each, in one process per
+column, one request at a time; the host's rotational RAID disk read after its page cache and controller
+cache were flushed.}
+\label{tab:prices}
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
 prefix tokens & recompute & GPU cache & host memory & disk (cold) \\
@@ -19,13 +24,9 @@ prefix tokens & recompute & GPU cache & host memory & disk (cold) \\
 8,192 & 678.5 & 23.2 & 64.2 & 749.6 \\
 \bottomrule
 \end{tabular}
-\end{center}
-\noindent{\footnotesize Median time to first token (ms) over seven fresh prefixes each, in one process per
-column, one request at a time; the host's rotational RAID disk read after its page cache and controller
-cache were flushed.}
+\end{table}
 
-\medskip
-\noindent Per 512-token block, loading from host memory costs 2.56\,ms and storing there 2.94\,ms;
+Per 512-token block, loading from host memory costs 2.56\,ms and storing there 2.94\,ms;
 recomputing costs 41.0\,ms; loading from the cold disk costs 45.4\,ms, more than recomputing, so on this
 host a disk tier does not pay at any prefix length we tried. A first run that did not flush the disk
 controller's cache loaded twice as fast as the array reads cold; we report it as cache-assisted and do
