@@ -4,7 +4,8 @@ None of the data this project measures is redistributed here. Each source is fet
 origin by the commands below. Two reasons: neither Mooncake nor LoCoMo states an explicit licence
 for its data files, and shipping them would grow this repository from about 4 MB to 330 MB.
 
-Total download is roughly 140 MB and takes a few minutes.
+The three Mooncake traces that `make reproduce-fast` needs are about 9 MB; everything below together is roughly
+140 MB (most of it the kv-cache-tester traces, used only by `make reproduce-full`).
 
 ## Mooncake traces (required for every placement and tiering result)
 

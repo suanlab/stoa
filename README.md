@@ -47,13 +47,16 @@ read, as earlier versions did, inflated the oracle's advantage about 3x (noteboo
 ```bash
 # poppler-utils (pdftotext, pdfinfo, pdffonts) is needed by the checker, which reads the built PDF:
 #   apt-get install poppler-utils   |   brew install poppler
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt      # exact versions the paper's numbers came from, FIRST
 pip install -e . --no-deps                # then the package itself, without re-resolving them
 
-pytest -q                                  # 332 tests, ~3 min
-python3 scripts/check_paper_numbers.py     # every paper number vs its artifact
+make verify                                # 332 tests (~3 min), then every paper number vs its artifact
 ```
+
+To regenerate the central claims rather than check them, fetch the three Mooncake traces as
+`data/README.md` describes (about 9 MB), then `make data-check && make reproduce-fast` (about 2.5 h,
+CPU only; a clean clone reproduced every artifact byte for byte). `REPRODUCIBILITY.md` lists the other tiers.
 
 `check_paper_numbers.py` re-derives each headline quantity from `experiments/*.json` and greps the
 LaTeX source for it. It exits non-zero on drift, on a missing artifact, and on too few checks — a

@@ -4,8 +4,8 @@
 # some rows take seconds, one takes 2.5 hours, and two need a paid API key. A committee member
 # should not have to read twenty rows to find out which is which. These targets are that ordering.
 #
-#   make verify          seconds, no data, no network   -- does the shipped artifact hold together?
-#   make reproduce-fast  ~40 min, Mooncake traces only  -- the central claims, from scratch
+#   make verify          ~3 min, no data, no network    -- does the shipped artifact hold together?
+#   make reproduce-fast  ~2.5 h, Mooncake traces only   -- the central claims, from scratch (154 min, clean clone)
 #   make reproduce-full  ~6 h,    + the LRB sweep       -- everything CPU-only
 #   make reproduce-prefixsim ~3 h, + a C++ toolchain, ~0.3 GB -- a third-party simulator on its own traces
 #   make reproduce-llm   ~3 h,    + OPENAI_API_KEY, ~$5 -- the two claims that cannot be free
@@ -22,7 +22,7 @@ SHELL := /bin/bash
 help:
 	@echo "make verify          — 332 tests + every paper number against its artifact (no data needed)"
 	@echo "make data-check      — are the traces present and the right length?"
-	@echo "make reproduce-fast  — regenerate the central claims from the Mooncake traces (~40 min)"
+	@echo "make reproduce-fast  — regenerate the central claims from the Mooncake traces (~2.5 h, mostly single-threaded)"
 	@echo "make reproduce-full  — the above plus the LRB hyperparameter sweep (~6 h)"
 	@echo "make reproduce-cori     — Cori's page-scheduler simulator under eight tie orders (~1 h on 48 cores, Python 2.7)"
 	@echo "make reproduce-prefixsim — PrefixSim on its own traces with first-miss scoring (~3 h, C++ toolchain)"

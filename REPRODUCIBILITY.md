@@ -51,7 +51,7 @@ curl -sL -o data/mooncake_synthetic_trace.jsonl    https://raw.githubusercontent
 python3 -c "from stoa.kvct import download; download(200)"
 
 # LoCoMo (auto-downloads on first use)
-python3 -c "from stoa.eval.benchmarks import load; load('locomo')"
+python3 -c "from stoa.eval.locomo import load_locomo; load_locomo()"
 ```
 
 `data/` is gitignored; nothing here is redistributed.
@@ -292,7 +292,7 @@ cheapest first. The first needs no data, no network and no credentials.
 ```bash
 make verify           # ~4 min   332 tests + every paper number against its artifact
 make data-check       # instant  are the traces present and the right length?
-make reproduce-fast   # ~40 min  the central claims, regenerated from the Mooncake traces
+make reproduce-fast   # ~2.5 h   the central claims, regenerated from the Mooncake traces (154 min from a clean clone)
 make reproduce-full   # ~6 h     the above plus the LRB hyperparameter sweep
 make reproduce-llm    # ~3 h     the two LoCoMo claims — needs OPENAI_API_KEY, costs about $5
 ```
