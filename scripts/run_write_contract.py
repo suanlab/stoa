@@ -48,6 +48,7 @@ LOOKUP = re.compile(TS + r"Reqid: (\S+), Total tokens (\d+), LMCache hit tokens:
 OFFHIT = re.compile(r"STOA_HITS reqs=\d+ measured_reqs=(\d+) measured_tokens=(\d+) measured_gpu_hit=(\d+) "
                     r"measured_host_hit=(\d+)")
 SKIP = re.compile(r"STOA_SKIPSTORE calls=\d+ store_jobs=\d+ stored_gpu_blocks=(\d+) skipped_reqs=\d+")
+STATIC = re.compile(r"STOA_STATIC stored=(\d+) skipped_full=(\d+) admitted_known=(\d+)")
 HARNESS = ("client.py", "skipstore_connector.py", "make_workload.py", "client_sgl.py")
 SGL_POLICIES = ("write_through", "write_through_selective", "write_back")
 
@@ -78,10 +79,13 @@ def parse_run(stem: Path, warm: int) -> dict:
                                 "tokens": sum(n for n, _ in stores)}
         run["hits"] = {"reqs": len(meas), "tokens": sum(m[0] for m in meas),
                        "gpu_hit": sum(m[1] - m[2] for m in meas), "host_hit": sum(max(m[2], 0) for m in meas)}
-    elif conn == "offload":
+    elif conn in ("offload", "offstatic"):
         n, tok, g, h = map(int, OFFHIT.findall(log)[-1])
         run["hits"] = {"reqs": n, "tokens": tok, "gpu_hit": g, "host_hit": h}
         run["offload_stored_gpu_blocks"] = int(SKIP.findall(log)[-1])
+        if conn == "offstatic":                        # staticstore_connector.py: host blocks stored / refused full
+            s, full, adm = map(int, STATIC.findall(log)[-1])
+            run["static_host"] = {"stored": s, "skipped_full": full, "admitted_known": adm}
     return run
 
 
@@ -135,6 +139,41 @@ def collect(d: Path) -> None:
                 continue
             runs[key] = parse_run(stem, 400 if wl == "traceA1200.jsonl" else 200)
             runs[key].update({"workload": wl[:-6], "host_tier_gb": int(cap)})
+    # campaign4 (notebook BR): moving against static host tiers inside vLLM, in blocks of {lru, static, prior}
+    # run back to back; runs.txt adds a block id, load.txt the host's load average before each run. Kept out
+    # of the pooled cells: the host was shared and loaded, so only comparisons within a block are used.
+    c4 = d / "campaign4"
+    if c4.exists():
+        # load.txt: "N CAP CONN POLICY blockB start EPOCH L1 L5 L15" before a run, "N end EPOCH L1 L5 L15" after;
+        # load_trace.txt: "EPOCH L1 L5 L15 GPU1_MIB" every 30 s. Registered exclusion rule (notebook BR): a run is
+        # excluded if any sample during it has a 1-min load above 20.
+        start, end = {}, {}
+        for line in (c4 / "load.txt").read_text().split("\n"):
+            f = line.split()
+            if len(f) == 10 and f[5] == "start":
+                start[int(f[0])] = (int(f[6]), float(f[7]))
+            elif len(f) == 6 and f[1] == "end":
+                end[int(f[0])] = (int(f[2]), float(f[3]))
+        trace = [(int(f[0]), float(f[1])) for f in (x.split() for x in (c4 / "load_trace.txt").read_text().split("\n"))
+                 if len(f) == 5]
+        load = {}
+        for n, (t0, l0) in start.items():
+            t1 = end.get(n, (None, None))[0]
+            during = [l for ts, l in trace if t0 <= ts <= (t1 or t0)]
+            load[n] = {"before": l0, "after": end.get(n, (None, None))[1], "max_during": max(during, default=None),
+                       "excluded": t1 is None or max(during, default=99) > 20}
+        for n, line in enumerate((c4 / "runs.txt").read_text().split("\n"), 1):
+            if not line.strip():
+                continue
+            cap, conn, pol, sp, wl, blk = line.split()
+            stem = c4 / f"{n:02d}_cpu{cap}" / f"{conn}_{pol}_x{sp}"
+            key = str(stem.relative_to(d))
+            if not Path(f"{stem}.jsonl").exists():
+                failed.append({"run": key, "workload": wl[:-6], "host_tier_gb": int(cap)})
+                continue
+            runs[key] = parse_run(stem, 200)
+            runs[key].update({"workload": wl[:-6], "host_tier_gb": int(cap), "campaign": "campaign4",
+                              "block": int(blk), "load": load.get(n)})
     tiers = {m: json.loads((d / "tiers" / f"{m}.json").read_text()) for m in ("none", "cpu")}
     for t in tiers.values():
         t.pop("lmcache_env", None)
@@ -350,6 +389,8 @@ def summarize(d: dict) -> dict:
              "stage2_cpu40": ("traceA600", 40), "rep/vllm_r1": ("traceA600", 120), "rep/stage1_r1": ("traceA1200", 40)}
     pool = {}
     for key, r in d["runs"].items():
+        if r.get("campaign") == "campaign4":
+            continue
         if "workload" in r:
             wl, cap = r["workload"], r["host_tier_gb"]
         else:
@@ -399,10 +440,52 @@ def summarize(d: dict) -> dict:
         return [round(o / saved[f"stage2_cpu120@{sp}"], 2), round(a / g(S1, "lmcache", "store-all", sp)["store_ms_per_request"], 2)]
     out["blocking_multiple_of_store_time"] = {f"{st}@{sp}": multiples(sp, st) for st in ("median", "mean")
                                               for sp in (0.35, 0.2)}
+    out["moving_vs_static"] = moving_vs_static(d["runs"])
     out["b_mean_gain_over_store_removed"] = {
         k: round(-rb[f"oracle_vs_all/{k.split('@')[0]}/lmcache@{k.split('@')[1]}"]["mean_diff_ms"] / v, 1)
         for k, v in saved.items()}
     return out
+
+
+def moving_vs_static(runs: dict) -> dict | None:
+    """Campaign4 (notebook BR): per host-tier size, each block's median TTFT under lru (the stock offloading
+    connector, store-all), static and prior; within-block percent changes against lru; the registered
+    predictions P1-P3 on means of per-run medians."""
+    c4 = {k: r for k, r in runs.items() if r.get("campaign") == "campaign4"}
+    if not c4:
+        return None
+    name = lambda r: "lru" if r["connector"] == "offload" else r["policy"]          # noqa: E731
+    out = {}
+    for cap in sorted({r["host_tier_gb"] for r in c4.values()}):
+        blocks = {}
+        for r in c4.values():
+            if r["host_tier_gb"] == cap:
+                t = [x for x in r["ttft_ms"] if x is not None]
+                h = r["hits"]
+                blocks.setdefault(r["block"], {})[name(r)] = {
+                    "p50_ms": pct(t, 0.5), "p99_ms": pct(t, 0.99), "mean_ms": round(sum(t) / len(t), 1),
+                    "host_hit_share": round(h["host_hit"] / h["tokens"], 4), "errors": r["errors"],
+                    "load": r["load"]}
+        pols = ("lru", "static", "prior")
+        full = {b: v for b, v in blocks.items()                  # a block counts only with all three runs clean
+                if all(p in v and v[p]["load"] and not v[p]["load"]["excluded"] for p in pols)}
+        m = {p: sum(v[p]["p50_ms"] for v in full.values()) / len(full) for p in pols} if full else {}
+        out[str(cap)] = {
+            "blocks": {str(b): v for b, v in sorted(blocks.items())}, "complete_blocks": len(full),
+            "mean_p50_ms": {p: round(x, 1) for p, x in m.items()},
+            "pct_vs_lru": {p: round(100 * (m[p] / m["lru"] - 1), 1) for p in ("static", "prior")} if m else {},
+            "within_block_pct_vs_lru": {p: [round(100 * (v[p]["p50_ms"] / v["lru"]["p50_ms"] - 1), 1)
+                                            for _b, v in sorted(full.items())] for p in ("static", "prior")},
+            "mean_host_hit_share": {p: round(sum(v[p]["host_hit_share"] for v in full.values()) / len(full), 4)
+                                    for p in pols} if full else {}}
+    reg = {}
+    if out.get("40", {}).get("pct_vs_lru"):
+        reg["P1_static_faster_than_lru_by_5pct_at_40"] = out["40"]["pct_vs_lru"]["static"] < -5
+    if out.get("120", {}).get("pct_vs_lru"):
+        reg["P2_static_within_5pct_of_lru_at_120"] = abs(out["120"]["pct_vs_lru"]["static"]) <= 5
+        m = out["120"]["mean_p50_ms"]
+        reg["P3_prior_slower_than_static_at_120"] = m["prior"] > m["static"]
+    return {"per_host_gb": out, "registered": reg}
 
 
 def main() -> int:

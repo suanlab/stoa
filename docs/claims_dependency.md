@@ -3407,3 +3407,20 @@ propositions).
 - **Validation.** `tests/test_baseline_fairness.py` checks that an unbounded ghost list reproduces
   `simulate_fast`'s LFU exactly.
 - **Not done:** p99/TPOT/throughput for the replays (item 9's optional part); the replays log TTFT only.
+
+**§BR addendum: protocol on a shared host** (2026-11-29, before any usable run).
+- **Why the protocol changed.** Campaign4 was launched at 17:45 and waited for GPU 1 behind four unrelated jobs
+  on the same account. Its first run started at 20:30, in a gap, with the host at a 1-minute load of 67 on 40
+  cores. Its median TTFT was 17,360 ms, against 1,064–2,061 ms in the smoke runs. That run is set aside,
+  unanalysed, as `campaign4_contaminated_01_cpu40` on the GPU host, and the campaign was stopped.
+- **Relaunch rule, chosen by the author.**
+  - A run starts only after GPU 1 has held < 1,500 MiB and the 1-minute load has stayed < 20 for 10 consecutive
+    minutes (20 checks, 30 s apart).
+  - `load.txt` logs the load at each run's start and end, and `load_trace.txt` samples it every 30 s.
+- **Registered exclusion rule.** A run is excluded if any 30 s sample during it has a 1-minute load above 20.
+  A block counts only if all three of its runs are clean. P1–P3 are evaluated on the clean blocks only.
+- **Runs per cell.** The registration's "3 runs per cell" stands. If fewer than 3 clean blocks remain at a
+  tier size, the missing blocks are rerun under the same rule before anything is analysed.
+- **Collector.** `run_write_contract.py --collect` reads campaign4 into `summary.moving_vs_static`: per block,
+  median, p99, mean, host-hit share and load. It keeps campaign4 out of the pooled cells, because the host
+  differs.
