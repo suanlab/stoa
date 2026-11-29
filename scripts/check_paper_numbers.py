@@ -196,8 +196,6 @@ d = load("calibration_sensitivity.json")
 if d:
     print("\ncalibration sweep (experiments/calibration_sensitivity.json)")
     s2 = d["summary"]
-    claim("derived headroom range", f"{s2['headroom_min']:.0f}--{s2['headroom_max']:.0f}\\%",
-          f"{s2['headroom_min']:.1f}-{s2['headroom_max']:.1f}%", "summary")
     claim("hand-written table headroom", f"{s2['handwritten_headroom']:.0f}\\%",
           f"{s2['handwritten_headroom']:.1f}%", "handwritten_headroom")
     n_nm, n_tot = len(s2["non_monotonic"]), s2["n_models"] * s2["n_devices"]
@@ -299,8 +297,6 @@ if _el and _rs and _ct and _hz and _hzt:
     dead = [ER(t)["dead_visible_pct"] for t in PROD]
     claim("dead share, bold", f"\\textbf{{{dead[0]:.1f}\\% and {dead[1]:.1f}\\%}}", "", "evidence_ladder")
     _so = {r["trace"]: r["captured_pct"]["seen-once-last"] for r in _el["rows"] if r["split"] == 0.5 and r["actions"] == "all"}
-    claim("ranking: seen-once with all actions", f"({_so['conversation']:.1f}\\% and\n{_so['toolagent']:.1f}\\% with all "
-          "actions; the ladder", "", "evidence_ladder")
     claim("dead share, abstract", f"{dead[0]:.1f}\\% and {dead[1]:.1f}\\% of the blocks seen before", "", "evidence_ladder")
     _ds = [r["dead_visible_pct"] for r in _el["rows"] if r["trace"] in PROD]
     claim("dead share across splits", f"and {min(_ds):.1f}--{max(_ds):.1f}\\% across splits", "", "evidence_ladder")
@@ -320,10 +316,8 @@ if _el and _rs and _ct and _hz and _hzt:
     T = ("conversation", "toolagent", "synthetic")
     claim("ladder: dead first", "visible futures, dead first & " + " & ".join(
         f1(L(t, "visible-dead-first", "tier")) for t in T) + " \\\\", "", "evidence_ladder")
-    claim("dead last: synthetic and all actions", f"({f1(L('synthetic', 'visible-dead-last', 'tier'))}\\% on the\n"
-          f"synthetic control; with all actions {f1(L('conversation', 'visible-dead-last', 'all'))}\\% and "
-          f"{f1(L('toolagent', 'visible-dead-last', 'all'))}\\%, against {f1(L('conversation', 'visible-dead-first', 'all'))}"
-          f"\\% and {f1(L('toolagent', 'visible-dead-first', 'all'))}\\% with the dead blocks first)", "", "evidence_ladder")
+    claim("dead last: synthetic", f"({f1(L('synthetic', 'visible-dead-last', 'tier'))}\\% on the\nsynthetic control)",
+          "", "evidence_ladder")
     _gap = [r["captured_pct"]["visible-dead-last"] - r["captured_pct"]["visible-dead-first"]
             for r in _el["rows"] if r["trace"] in PROD and r["actions"] == "tier"]
     claim("tie-rule gap across splits", f"by {min(_gap):.0f}--{max(_gap):.0f} points", "", "evidence_ladder")
@@ -374,8 +368,8 @@ if _el and _rs and _ct and _hz and _hzt:
           f"{max(r['captured_pct']['seen-once-last'] for r in _sy):.1f}\\%", "", "evidence_ladder")
     _hp = [_hzv[t] for t in PROD]
     _ha = [HZ(t, _hz["rows"]) for t in PROD]
-    claim("prior, tier and all", f"It captures {_hp[0]:.1f}\\% and {_hp[1]:.1f}\\% with tier-only actions\n"
-          f"({_ha[0]:.1f}\\% and {_ha[1]:.1f}\\% with all actions)", "", "hazard_prior*")
+    claim("prior, tier-only", f"It captures {_hp[0]:.1f}\\% and {_hp[1]:.1f}\\%, and nothing on the synthetic control",
+          "", "hazard_prior_tier")
     claim("prior, intro", f"an estimated prior for new blocks {_hp[0]:.1f}\\% and {_hp[1]:.1f}\\%", "", "hazard_prior_tier")
     assert abs(_hzv["synthetic"]) < 0.05, "the paper says the prior captures nothing on synthetic (tier-only)"
     # The estimate is tie-invariant by construction; assert it rather than trust it.
@@ -604,15 +598,9 @@ if _tc and _el and _ct:
     _mlp = {t: _lad[(t, "mlp")]["captured_pct"] for t in PROD}
     assert all(abs(_lad[(t, "ceiling")]["captured_pct"] - _ela[t]["visible-dead-first"]) < 0.01 for t in PROD), \
         "the ladder's reference is not the dead-first one"
-    claim("ranker vs dead-first reference", f"{_lad[('conversation', 'mlp')]['captured_of_attainable_pct']:.1f}\\% and "
-          f"{_lad[('toolagent', 'mlp')]['captured_of_attainable_pct']:.1f}\\% of the way", "", "capacity_ladder_fixed")
     _vs = {t: 100 * _mlp[t] / _ela[t]["visible-dead-last"] for t in PROD}
-    claim("ranker vs dead-last reference", f"{_vs['conversation']:.1f}\\% and\n{_vs['toolagent']:.1f}\\% of the way",
-          "", "capacity_ladder_fixed + evidence_ladder")
     assert all(_lad[(t, "mlp")]["captured_of_attainable_pct"] > 50 for t in PROD), "the paper says more than half"
     assert all(1 / 7.5 < _vs[t] / 100 < 1 / 5 for t in PROD), "the paper says about a sixth"
-    claim("seen-once, all actions", f"({_ela['conversation']['seen-once-last']:.1f}\\% and\n"
-          f"{_ela['toolagent']['seen-once-last']:.1f}\\%", "", "evidence_ladder")
     assert all(0.3 <= _mlp[t] / _ela[t]["seen-once-last"] <= 0.5 for t in PROD), "the paper says a third to a half"
 
 # One physical ledger for static and online policies; prices by path (V-A, V-D; notebook BJ)
@@ -838,8 +826,11 @@ if _ss and _sm and _hb:
           f"{mc['toolagent']['mean_reuse']:.1f} times on\naverage, a request reads {mc['conversation']['blocks_per_request']:.0f} "
           f"and {mc['toolagent']['blocks_per_request']:.0f} blocks", "", "source_stats")
     full = {r["trace"]: r["headroom_pct"] for r in _hb["rows"] if r["full_trace"]}
-    claim("headroom pair", f"the hindsight oracle saves {full['conversation']:.1f}\\% and {full['toolagent']:.1f}\\% of the "
-          "frequency\nheuristic's cost", "", "headroom_by_length")
+    _to = load("tier_only.json")["reachable_ceiling"]["traces"]
+    _hr = [100 * (_to[t]["rows"][0]["reference_cost"] - _to[t]["rows"][0]["oracle_cost"]) / _to[t]["rows"][0]["reference_cost"]
+           for t in ("conversation", "toolagent")]
+    claim("headroom pair, tier-only", f"the hindsight oracle saves {_hr[0]:.1f}\\% and {_hr[1]:.1f}\\% of the\n"
+          "frequency heuristic's post-split cost", "", "tier_only")
     _otf = [100 * _ss["mooncake"][t]["one_time_frac"] for t in ("conversation", "toolagent")]
     claim("reaction: whole-trace singletons", f"But {min(_otf):.0f}--{max(_otf):.0f}\\% of the blocks in these traces "
           "are accessed only once in the whole trace", "", "source_stats")
@@ -1220,8 +1211,6 @@ d = load("capacity_ladder_fixed.json")
 if d:
     print("\ncapacity ladder, causal scale (experiments/capacity_ladder_fixed.json)")
     by = {(r["eval"], r["rung"]): r for r in d["results"]}
-    claim("strongest ranker's AUC", f"cross-trace AUC {by[('conversation', 'mlp')]['auc_cross_trace']:.2f} and "
-          f"{by[('toolagent', 'mlp')]['auc_cross_trace']:.2f}", "", "ladder")
     # The paper now claims monotone conversion on BOTH traces, rungs ordered by AUC.
     for tr in ("conversation", "toolagent"):
         rungs = sorted(("count", "linear", "gbdt", "mlp"), key=lambda r: by[(tr, r)]["auc_cross_trace"])
@@ -1230,18 +1219,12 @@ if d:
     best = max(by[(tr, r)]["captured_pct"] for tr in ("conversation", "toolagent")
                for r in ("linear", "gbdt", "mlp"))
     assert best < by[("conversation", "ceiling")]["captured_pct"], "a split-time model passed its own ceiling"
-    claim("strongest model, of the full gap",
-          f"gains {max(by[('conversation', r)]['captured_pct'] for r in ('linear', 'gbdt', 'mlp')):.1f}\\% and "
-          f"{max(by[('toolagent', r)]['captured_pct'] for r in ('linear', 'gbdt', 'mlp')):.1f}\\%", "", "ladder")
 
 # --- belief magnitude control, causal scale (section 5.3) -----------------------------------
 d = load("belief_controls.json")
 if d:
     print("\nbelief controls (experiments/belief_controls.json)")
     s2 = d["summary"]
-    claim("magnitude contribution range",
-          f"{s2['magnitude_min_points']:.0f} to {s2['magnitude_max_points']:.0f} points",
-          f"{s2['magnitude_min_points']}-{s2['magnitude_max_points']}", "summary")
 
 # --- staleness guard ---------------------------------------------------------------
 # An artifact older than the code that produces it is not evidence about the current code.

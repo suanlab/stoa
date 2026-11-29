@@ -4,8 +4,8 @@ We use \textbf{Mooncake}~\cite{qin2024mooncake}, replayed production traces from
 stack (conversation, 12{,}031 requests; toolagent, 23{,}608; 512-token blocks), and its third released
 workload, synthetic (public datasets, Poisson arrivals), as a control rather than pooled. On the two
 production traces 75.8 and 78.5\% of blocks are touched exactly once, a block is read 1.6 and 2.2 times on
-average, a request reads 24 and 17 blocks, and the hindsight oracle saves 93.5\% and 91.8\% of the frequency
-heuristic's cost. Alibaba's four Qwen serving traces~\cite{wang2025kvcachewild} (16-token blocks, full length)
+average, a request reads 24 and 17 blocks, and at the midpoint split the hindsight oracle saves 45.8\% and 28.6\% of the
+frequency heuristic's post-split cost. Alibaba's four Qwen serving traces~\cite{wang2025kvcachewild} (16-token blocks, full length)
 are an external replication and the source of the serving replay (\Cref{sec:writepath}); PrefixSim's two
 public traces serve the matching rule (\Cref{sec:matching}). Each request lists the hash ids of the blocks it
 reads, so a repeated hash is a genuine reuse. The third-party traces are not redistributed; the artifact

@@ -24,7 +24,7 @@ actions. That reads as most of the advantage being out of a split-time policy's 
 earlier version of this paper drew, and that we retract for a pooled fast tier (\Cref{sec:lessons}). Parking
 the dead blocks behind the new ones costs them nothing, since they are never read, and the same reference
 reaches \textbf{77.8\% and 76.2\%} (84.1\% on the
-synthetic control; with all actions 50.8\% and 49.4\%, against 15.6\% and 12.4\% with the dead blocks first).
+synthetic control).
 
 \begin{figure}[t]
   \centering
@@ -47,11 +47,6 @@ At a twentieth, 913 and 916 slots, about one 80\,GB GPU's worth of KV, the swing
 knowing deadness falls 8.6 and 5.1 points short of knowing every visible future. In serving units, under the
 declared latencies the oracle's advantage is 32.6 and 16.2\,ms of block reads per request after the split, so
 the rule moves the reference by 18.7 and 9.9\,ms per request.
-
-The rule decides how a result reads. The strongest ranker of \Cref{sec:capacity}, an MLP trained with
-all actions, gains 8.2\% and 7.4\% of the oracle's advantage: 52.6\% and 59.5\% of the way to the
-reference with dead blocks first, a learned model past halfway to what looks reachable, but 16.2\% and
-14.9\% of the way to the reference with them last.
 
 Neither reference is an upper bound for the policies it stands for: on 200 random ten-block workloads an
 exhaustive search over placements of the visible blocks beats the dead-first reference in 90 and the

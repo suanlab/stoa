@@ -17,9 +17,7 @@ did, inflated the oracle's advantage about threefold.
 
 \paragraph{Cost} An access to a block on tier $t$ costs $\lambda_L\,\ell_t$ plus a context-token term
 that does not depend on the tier, with $\lambda_L = 0.1$ per ms and per-tier read latencies $\ell_t$
-from a declared table: 0.2, 2, 6 and 12\,ms for GPU, host, remote and disk (\Cref{sec:limits}). Results use
-\emph{tier-only} actions (a KV block is moved, not re-encoded) unless noted; \emph{all actions} also lets a
-placement change a block's representation, and we report it only to show how much that space moves a number.
+from a declared table: 0.2, 2, 6 and 12\,ms for GPU, host, remote and disk (\Cref{sec:limits}). Every result uses \emph{tier-only} actions: a KV block is moved, not re-encoded.
 
 \paragraph{The split instant} An offline evaluation picks a split $s$, a request index (the midpoint
 unless stated), lets the policy observe the requests before $s$, and bills the placement on the accesses at or after $s$. A block is \emph{visible} if it was
@@ -31,9 +29,29 @@ the gap between two references: the \textbf{frequency heuristic}, which places v
 prefix access count and new blocks after them, fastest tier first; and the \textbf{hindsight oracle},
 which places every block by its true future count. ``Captured'' is
 $(\text{cost}_{\text{heur}} - \text{cost}_{\text{policy}})/(\text{cost}_{\text{heur}} - \text{cost}_{\text{oracle}})$.
-For uniform blocks, tier-only costs that rise with latency and a cost linear in the access count, the
-oracle's greedy order is optimal by the rearrangement inequality. No reference between the two is an
+The oracle is optimal (Proposition~1 below). No reference between the two is an
 upper bound for a class of causal policies here, and we do not call one a ceiling (\Cref{sec:evidence}).
+
+\paragraph{The static problem} Let $n_b$ be the billable accesses to block $b$ at or after the split, and
+$\ell_1<\ell_2<\ell_3<\ell_4$ the tiers' read latencies, with capacities of $c_1,c_2,c_3$ slots and $c_4$
+unbounded. A placement $x$ maps blocks to tiers with $|x^{-1}(t)|\le c_t$ and costs
+$C(x)=\lambda_L\sum_b n_b\,\ell_{x(b)}$ (the context term does not depend on the tier). A split-time policy sees
+the requests before the split and outputs a belief $\beta_b\ge0$ per block; $\mathrm{greedy}(\beta,\rho)$
+places blocks in decreasing $\beta$, ties in an order $\rho$, fastest tier first.
+
+\noindent\textbf{Proposition 1.} $\mathrm{greedy}(n,\rho)$ minimizes $C$ for every $\rho$. \emph{Proof.} Moving a
+block with more future accesses into a faster tier in exchange for one with fewer never raises $C$
+(rearrangement inequality); blocks with equal $n_b$ cost the same in either place.
+
+\noindent\textbf{Proposition 2.} Let a reference give visible blocks their true $n_b$ and new blocks zero. Its
+cost depends on $\rho$ only through the order of its zero-belief blocks, and putting the dead visible blocks
+behind the new ones never costs more than putting them ahead. \emph{Proof.} A dead block has $n_b=0$, so
+exchanging it for a new block across a tier boundary changes $C$ by $-\lambda_L(\ell_{\mathrm{slow}}-
+\ell_{\mathrm{fast}})\,n_{\mathrm{new}}\le0$.
+
+\noindent The frequency heuristic gives every visible block a count of at least one and every new block zero, so
+the order between them is no tie for it; among new blocks it is, and moves the result by at most 5.3 points
+(\Cref{sec:arrival}). Neither reference bounds the causal policies (\Cref{sec:ties}).
 
 \paragraph{Convention 1: blocks without evidence} A reference that knows the visible blocks' futures gives two
 kinds of block the same belief, zero: a \emph{new} block, which no policy has seen, and a \emph{dead} visible

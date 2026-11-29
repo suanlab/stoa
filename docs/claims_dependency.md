@@ -3332,3 +3332,30 @@ shares: 2.9% at 40 GB and 12.15% at 120 GB.
 **What a failure would mean.** If P1 fails, the in-stack ordering of moving against static is not explained by
 host hits. The paper would then report the measured ordering and say that the additive model's reasoning does
 not carry over.
+
+**Item 6, the formal frame, done** (author's choice: remove the all-actions numbers and state the frame as
+propositions).
+- **§3 now defines the static problem.** Billable post-split accesses $n_b$, ordered tier latencies and slot
+  capacities, cost $C(x)=\lambda_L\sum n_b\ell_{x(b)}$, and $\mathrm{greedy}(\beta,\rho)$.
+- **It states two propositions with exchange proofs:**
+  - Proposition 1: greedy by true counts is optimal for every tie order.
+  - Proposition 2: the reference depends on the tie order only through its zero-belief blocks, and dead-last
+    never costs more than dead-first.
+- **It answers the reviewer's point about the heuristic's own tie order.** For the heuristic, visible blocks
+  (count at least 1) are never tied with new ones (0); among new blocks they are, and that moves the result by
+  at most 5.3 points.
+- **All-actions numbers removed:**
+  - §5.6, "What a better ranker buys", whose ranker ladder exists only with all actions;
+  - the ranker paragraph of §5.2 and its sentence in the introduction;
+  - the all-actions parentheticals of §5.2 and §5.4;
+  - §3's definition of all actions.
+- **§4's headroom is tier-only now.** It was all-actions (`reference_costs` with the default action set), 93.5%
+  and 91.8%. It is now 45.8% and 28.6%: the oracle's saving over the heuristic at split 0.5 in `tier_only.json`,
+  the denominator of every captured share.
+- **Limitations.** The derived-latency headroom (55–98%, all-actions) is out; the caveat about the 15 derived
+  device-class configurations stays.
+- **Checker.** Eight claims on removed text are dropped. Three are re-pointed to their tier-only sentences: the
+  synthetic dead-last share, the estimated prior, and the tier-only headroom from `tier_only.json`.
+- The artifacts for the ranker ladder (`capacity_ladder_fixed.json`) and calibration
+  (`calibration_sensitivity.json`) remain, uncited.
+- The paper is now tier-only throughout.

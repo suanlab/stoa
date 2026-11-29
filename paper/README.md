@@ -122,9 +122,9 @@ paper reads — an earlier revision had two such files diverge silently.
 | Section | State |
 |---|---|
 | §1 Introduction, §2 Background (with the evaluation-protocol table) | complete; references verified (notebook §BC) |
-| §3 What an evaluation has to fix | the three conventions (tie rule, matching rule, write path), then split, billing, references, move ledgers |
+| §3 What an evaluation has to fix | the static problem and two propositions (oracle optimality; the reference depends on the tie order only through its zero-belief blocks), the three conventions, then split, billing, references, move ledgers; every result tier-only |
 | §4 Workloads | Mooncake x3, Alibaba Qwen x4, PrefixSim's two traces; A100 host for move timings, A6000 host for the serving replay |
-| §5 Convention 1: the tie rule (5.1–5.6) | dead shares, tie-rule references and their capacity dependence (`ties_by_capacity.json`, scale 0.05 ≈ one GPU), evidence ladder, why (Robbins / Good–Turing, age and session rules), the ranker ladder, arrival-time admission |
+| §5 Convention 1: the tie rule (5.1–5.6) | dead shares, tie-rule references and their capacity dependence (`ties_by_capacity.json`, scale 0.05 ≈ one GPU), evidence ladder, arrival-time admission, why (Robbins / Good–Turing, age and session rules) |
 | §6 Convention 2: which hits count | PrefixSim on its own traces: counted as vLLM/SGLang match, RandomCompute's +10.4-point lead over LRU becomes −19.6 (`run_prefixsim_audit.py`) |
 | §7 Convention 3: what a store costs (7.1–7.2) | vLLM + LMCache per-block prices on the A100 (`serving_tiers_a100.json`); store admission replayed into vLLM through a blocking (LMCache) and an asynchronous (offloading) connector on one RTX A6000, and SGLang HiCache's three write policies (`write_contract_a6000.json`, `run_write_contract.py`, `serving_replay/`) |
 | §8 With the conventions fixed (8.1–8.2) | recency, measured move price, five ledgers, ski rental, the measured latency table; reaction: ARC/LeCaR/CACHEUS/LRB + S3-FIFO/SIEVE/W-TinyLFU and libCacheSim's implementations |
