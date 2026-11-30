@@ -3424,3 +3424,35 @@ propositions).
 - **Collector.** `run_write_contract.py --collect` reads campaign4 into `summary.moving_vs_static`: per block,
   median, p99, mean, host-hit share and load. It keeps campaign4 out of the pooled cells, because the host
   differs.
+
+**§BR results** (campaign4: 24 runs on 2026-11-29/30, A6000 GPU 1).
+- **Run conditions.** All 24 runs are clean under the registered rule: the highest 1-minute load during any
+  run was 6.9. The harness and plans are byte-identical to the committed `staticstore_connector.py`,
+  `client.py`, `run_one.sh`, `skipstore_connector.py` and `plan_static.py` output (SHA-256 compared). Two runs
+  lost one request each to a server disconnect: one warm-up request, and one measured request of 400.
+- **Results, means of per-run medians over four clean blocks, traceA600 at 0.35×:**
+
+| host tier | lru p50 | static vs lru | prior vs lru | host-hit share lru / static / prior |
+|---|---|---|---|---|
+| 40 GB | 846.8 ms | −19.5% (blocks −18.4 to −20.8) | −2.0% | 2.93% / 7.06% / 3.43% |
+| 120 GB | 613.4 ms | +1.3% (blocks +1.1 to +1.8) | +6.0% | 12.22% / 12.17% / 9.54% |
+
+- **Tails and means.** p99 for static vs lru is −2.5% at 40 GB and +0.3% at 120 GB. Means are −7.3% and +1.0%.
+- **Every registered prediction held.**
+  - **P1** (static more than 5% faster at 40 GB): yes, −19.5%.
+  - **P2** (within 5% at 120 GB): yes, +1.3%.
+  - **P3** (prior slower than static at 120 GB): yes.
+- **Mechanism.** The host-hit shares match the pre-run simulation to within 0.1 point (7.15 / 3.03 / 3.44 and
+  12.15 / 12.15 / 9.63). The difference is hits, not move prices: stores are asynchronous here, and loads are
+  paid the same way under every policy.
+- **What it means for the paper.** The ordering the additive bill gives, static ahead of recency, also holds
+  inside a stack that hides its moves. There the cause is recency evicting blocks that static keeps.
+- **Paper changes.**
+  - §8.1 replaces the "faster than no host tier" sentence with this comparison. That number stays in §7, where
+    it belongs.
+  - The introduction gets one sentence.
+  - Limitations now list the in-stack placements and the ten-seed adaptive runs.
+  - The checker asserts P1–P3, at least 3 clean blocks per size, and the §8.1 sentence.
+- **The estimated prior at 120 GB.** Its median is 6.0% slower than lru (the paper reports this), while its p99
+  is 4.5% lower. It admits fewer reused blocks to the host tier (9.5% of tokens hit there, against 12.2%). The
+  paper gives the median only and no mechanism beyond the hit share.

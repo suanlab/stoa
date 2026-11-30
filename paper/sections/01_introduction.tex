@@ -60,8 +60,8 @@ between GPU and host memory costs 0.75--1.87 times one read plus one write, at l
 which any policy that moves blocks stops paying. In an additive cost model, under every way of billing a move we
 tried, none of the replayed policies that move blocks beats a static frequency heuristic on the production
 traces, unless a move to the remote tier, which we could not measure, costs less than about a quarter of a read
-plus a write. That holds while a move takes link time a load needs, as on our host; the free ledger bounds what
-recency could gain. Reactive replacement stays within a few points of plain rules: the adaptive family (ARC,
+plus a write. Inside vLLM, whose asynchronous connector hides moves, a static host tier is still 19.5\% faster
+than its recency tier at 40\,GB, through hits. Reactive replacement stays within a few points of plain rules: the adaptive family (ARC,
 LeCaR, CACHEUS) beats the best plain rule chosen per operating point by at most 4.6 points of Belady when
 frequency remembers evicted blocks (8.5 at the tightest tier when it does not), a learned LRB does not beat ARC,
 and S3-FIFO, SIEVE and W-TinyLFU stay below that per-point best everywhere (\Cref{sec:reaction}).

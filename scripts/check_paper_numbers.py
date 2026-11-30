@@ -1072,8 +1072,20 @@ if _wc:
     claim("pooled: against no host tier", f"is {_pp('all_vs_no_tier/traceA600/120/lmcache@0.35'):.1f}\\% slower than no host "
           f"tier at all, through the asynchronous one\n{-_pp('all_vs_no_tier/traceA600/120/offload@0.35'):.1f}\\% faster", "",
           "write_contract_a6000")
-    claim("8.1: against no host tier", f"is {-_pp('all_vs_no_tier/traceA600/120/offload@0.35'):.1f}\\% faster than no host tier "
-          f"at 120\\,GB, and\nthrough LMCache's blocking stores {_pp('all_vs_no_tier/traceA600/120/lmcache@0.35'):.1f}\\% slower",
+    # in-vLLM moving vs static host tier (campaign4, notebook BR): registered P1-P3 must hold on clean blocks
+    _mv = _ws["moving_vs_static"]
+    assert all(_mv["registered"].values()), _mv["registered"]
+    _m40, _m120 = _mv["per_host_gb"]["40"], _mv["per_host_gb"]["120"]
+    assert _m40["complete_blocks"] >= 3 and _m120["complete_blocks"] >= 3, "registered: 3 clean blocks per size"
+    _w40 = _m40["within_block_pct_vs_lru"]["static"]
+    _hh = _m40["mean_host_hit_share"]
+    _p99 = max(abs(m["pct_vs_lru_of_mean"]["p99"]["static"]) for m in (_m40, _m120))
+    claim("8.1: in-vLLM static vs recency", f"static frequency heuristic is {-_m40['pct_vs_lru']['static']:.1f}\\% faster in median "
+          f"time to first token, {-max(_w40):.1f}--{-min(_w40):.1f}\\% in every block, since\nit holds "
+          f"{_hh['static'] / _hh['lru']:.1f} times the host hits ({100 * _hh['static']:.1f}\\% of tokens against "
+          f"{100 * _hh['lru']:.1f}\\%, as simulated before the runs); at 120\\,GB,\nwhere recency keeps nearly every reused "
+          f"block, the two are within {abs(_m120['pct_vs_lru']['static']):.1f}\\%. Its p99 moves by at most {_p99:.1f}\\%. The\n"
+          f"estimated prior gains {-_m40['pct_vs_lru']['prior']:.1f}\\% and loses {_m120['pct_vs_lru']['prior']:.1f}\\%",
           "", "write_contract_a6000")
     claim("pooled: 40 GB store-all over none", f"adds {_pp('all_vs_none/traceA1200/40/lmcache@0.35'):.1f}\\% over storing none "
           f"when the store blocks and ${_pp('all_vs_none/traceA1200/40/offload@0.35'):.1f}$\\%", "", "write_contract_a6000")

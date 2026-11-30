@@ -474,6 +474,9 @@ def moving_vs_static(runs: dict) -> dict | None:
             "blocks": {str(b): v for b, v in sorted(blocks.items())}, "complete_blocks": len(full),
             "mean_p50_ms": {p: round(x, 1) for p, x in m.items()},
             "pct_vs_lru": {p: round(100 * (m[p] / m["lru"] - 1), 1) for p in ("static", "prior")} if m else {},
+            "pct_vs_lru_of_mean": {st: {p: round(100 * (sum(v[p][f"{st}_ms"] for v in full.values()) /
+                                                     sum(v["lru"][f"{st}_ms"] for v in full.values()) - 1), 1)
+                                        for p in ("static", "prior")} for st in ("p99", "mean")} if full else {},
             "within_block_pct_vs_lru": {p: [round(100 * (v[p]["p50_ms"] / v["lru"]["p50_ms"] - 1), 1)
                                             for _b, v in sorted(full.items())] for p in ("static", "prior")},
             "mean_host_hit_share": {p: round(sum(v[p]["host_hit_share"] for v in full.values()) / len(full), 4)
