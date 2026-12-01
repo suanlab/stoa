@@ -10,9 +10,7 @@ traces are never read again, and 88.8--96.0\% across splits from 0.3 to 0.7 (64.
 control). The few that are read again, 7{,}248 and 4{,}901 blocks, carry 45.7\% and 74.5\% of the
 billable post-split reuse, and new blocks the rest, 54.3\% and 25.4\%. A policy that places blocks by
 their prefix counts therefore fills the fast tiers mostly with blocks that will not be used, ahead of the
-blocks it has not seen yet. A policy cannot tell the dead blocks from the live ones; what it sees is a
-count that will not grow, or for a new block no count at all. A reference that knows the visible futures
-gives dead and new blocks the same belief, zero.
+blocks it has not seen yet, and it cannot tell the dead blocks from the live ones.
 
 \subsection{The reference is set by a tie rule}
 \label{sec:ties}
@@ -51,11 +49,9 @@ the rule moves the reference by 18.7 and 9.9\,ms per request.
 Neither reference is an upper bound for the policies it stands for: on 200 random ten-block workloads an
 exhaustive search over placements of the visible blocks beats the dead-first reference in 90 and the
 dead-last one in 83, by reserving fast slots for arrivals, which needs knowledge of the arrivals. Knowing
-only the arrivals' average does not lift the reference on the production traces: parking every visible
-block whose future is below the mean future of the new blocks (0.35 and 0.34 accesses) parks exactly the
-dead ones there, so the dead-last reference is already the one a split-time policy can build from the
-arrival distribution. On the small workloads the average does help: the same rule closes 52.4\% of the gap
-between the dead-last reference and the exhaustive search. We therefore report both references and call
+the new blocks' mean future (0.35 and 0.34 accesses) adds nothing on the production traces: parking every
+visible block below it parks exactly the dead ones, which is the dead-last reference. On the small
+workloads the same rule closes 52.4\% of the gap between that reference and the exhaustive search. We therefore report both references and call
 neither a ceiling.
 
 \paragraph{The tie rule elsewhere} Cori~\cite{doudali2021cori} tunes how often a hybrid-memory page scheduler moves

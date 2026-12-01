@@ -54,17 +54,17 @@ Block: How Evaluation Conventions Decide KV-Cache Results [Experiment, Analysis 
 KV-cache tiering is evaluated by replaying traces, and conventions the evaluation leaves unstated decide what
 it reports. We measure three. \emph{Tie rule:} on two production Mooncake traces, 92.8\% and 95.0\% of the
 blocks seen before the evaluation split are never read again, and a clairvoyant reference gives them the same
-belief as blocks not yet created. With a fast tier pooled over an eight-GPU node or more, ordering them first
-or last moves the reference between 20.4\% and 15.3\% of a hindsight oracle's advantage and 77.8\% and 76.2\%;
-at one GPU's worth the two nearly meet. In a published page scheduler's simulator, the tie order alone moves
+belief as blocks not yet created. With a fast tier pooled over about two eight-GPU nodes, ordering them
+first or last moves the reference between 20.4\% and 15.3\% of a hindsight oracle's advantage and 77.8\% and 76.2\%
+(21.6\% and 71.1\% at one node); at one GPU's worth the two nearly meet. In a published page scheduler's simulator, the tie order alone moves
 the best period's runtime by up to 6.4\%, twice its headline margin. \emph{Matching rule:} in a recent eviction
 study's simulator, counting hits the way vLLM and SGLang match them turns a compute-aware policy's 10.4-point
 gain over LRU into a 19.6-point loss. \emph{Write path:} inside vLLM near saturation, storing every block
 raises median time to first token by 72.4\% over storing none when the connector blocks on the save and stays
 within run-to-run noise when the save is asynchronous. With the conventions fixed, a parameter-free rule
-recovers 39.2\% and 43.3\% in a static bill, and in an additive bill whose moves take a load's link time no
+recovers 39.2\% and 43.3\% in a static bill at that size (none at one GPU's worth), and in an additive bill whose moves take a load's link time no
 replayed policy that moves blocks beats a static frequency heuristic. An artifact regenerates every number
-from public traces and catalogues thirty-one defects that each produced a plausible number.
+from public traces and catalogues thirty-two defects that each produced a plausible number.
 \end{abstract}
 
 \maketitle

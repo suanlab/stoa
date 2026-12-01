@@ -26,7 +26,7 @@ recomputed from them on CPU. The GPU environment that produced them is in `requi
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt   # every package pinned, transitive ones included
 pip install -e . --no-deps             # the package itself, without re-resolving the pins
-pytest -q                    # 332 tests, ~3 min; torch-gated tests skip cleanly without torch
+pytest -q                    # 333 tests, ~3 min; torch-gated tests skip cleanly without torch
 
 # Or, without the lock (looser, not the reference versions):
 #   pip install -e ".[dev,rl,eval,figures]"
@@ -264,13 +264,14 @@ not just in prose:
 | Retracted values must not appear outside a retracting paragraph | `stoa.verify.unmarked_superseded(scope="paragraph")` — the 68 numeric checks are *presence* tests; with 90% and 53% injected into the abstract every one still passed (§AH) |
 | **Every guard above is itself tested**, in both directions | `tests/test_verify.py`, 73 tests, mutation-checked — four guards had lived in a script with no tests, where a refactor could delete one silently (§AG) |
 
-`pytest -q` runs all **332** tests, including the leakage guards and the fast/reference equivalence
+`pytest -q` runs all **333** tests, including the leakage guards and the fast/reference equivalence
 check, in about 2 min 45 s.
 
 ## 7. Known limitations
 
 - The cost model is additive per block: no overlap, queueing or batching. Per-block costs were measured
-  on one A100 host (tier probe, §BE) but no policy was replayed in a serving stack, the remote RDMA tier
+  on one A100 host (tier probe, §BE); inside vLLM only store admission (§BM) and static-vs-recency host
+  tiers (§BR) were replayed, not the multi-tier move policies; the remote RDMA tier
   was not measured (its price is swept, §BJ), and the replay has no discard-and-recompute action. The hardware-derived
   sweep (`run_calibration_sensitivity.py`) puts headroom at 54.9–97.8%, and the cost-weight sweep
   (`run_weight_sensitivity.py`) keeps the unreachable share at 79.3–97.1%.
@@ -290,7 +291,7 @@ The claim table above is complete but not ordered by cost. These four commands a
 cheapest first. The first needs no data, no network and no credentials.
 
 ```bash
-make verify           # ~4 min   332 tests + every paper number against its artifact
+make verify           # ~4 min   333 tests + every paper number against its artifact
 make data-check       # instant  are the traces present and the right length?
 make reproduce-fast   # ~2.5 h   the central claims, regenerated from the Mooncake traces (154 min from a clean clone)
 make reproduce-full   # ~6 h     the above plus the LRB hyperparameter sweep

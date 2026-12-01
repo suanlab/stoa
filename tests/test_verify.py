@@ -650,3 +650,21 @@ def test_pvldb_template_placeholders_are_not_leaked_notes(tmp_path, monkeypatch)
     assert verify.leaked_annotations(pdf) == []
     text["v"] += "\nXXX check this number"
     assert any("XXX" in m for m in verify.leaked_annotations(pdf))
+
+
+def test_lowercase_body_line_is_not_the_heading(tmp_path, monkeypatch):
+    """A two-column body line that is just "references" matched a case-folded comparison on page 4,
+    and the 12-page check passed with the heading on page 13 (notebook BT)."""
+    import subprocess
+    pdf = _write(tmp_path / "main.pdf")
+    monkeypatch.setattr("shutil.which", lambda _: "/usr/bin/pdftotext")
+    pages = {1: "the gap between the two\nreferences\nis a tie rule", 2: "body", 3: "REFERENCES\n[1] x"}
+
+    def fake(cmd, **kw):
+        if cmd[0] == "pdfinfo":
+            return subprocess.CompletedProcess(cmd, 0, stdout="Pages:  3", stderr="")
+        return subprocess.CompletedProcess(cmd, 0, stdout=pages[int(cmd[2])], stderr="")
+
+    monkeypatch.setattr("subprocess.run", fake)
+    assert verify.body_pages(pdf, ("REFERENCES",)) == 3
+    assert verify.page_limit_violation(pdf, limit=2)

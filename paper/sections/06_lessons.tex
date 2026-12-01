@@ -1,11 +1,11 @@
 \section{What the Measurement Took}
 \label{sec:lessons}
-Thirty-one defects produced plausible numbers that matched their artifacts on the way here
+Thirty-two defects produced plausible numbers that matched their artifacts on the way here
 (\Cref{tab:defects}), and four of them were claims we had to retract: the three in the row of that name
 and the tie rule. Most were found by re-verification passes after the
-paper passed every check it defined for itself; the rest by reviews and an audit run with AI agents (see the
-Acknowledgments), and one by replaying our policies through an independent implementation. The catalogue records one project; it is
-not an estimate of how often such defects occur elsewhere. The artifact's lab notebook records each with its fix.
+paper passed every check it defined for itself, the rest by AI-agent reviews and an audit (see the
+Acknowledgments) and by an independent implementation. The catalogue records one project, not a rate; the
+artifact's lab notebook records each defect with its fix.
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -25,8 +25,8 @@ Stale or parallel surfaces (3) & artifacts older than their code; figures older 
 stating a falsified claim & content-hash provenance; figure and PDF manifests \\
 Unchecked summaries (3) & a misquoted band width; a ratio across action spaces; a claim contradicted by another
 trace's artifact & spans, maxima and absences asserted \\
-Unverified reports (2) & an edit script and a mutation that matched nothing ``passed'' & edits and
-interventions asserted to apply \\
+Unverified reports (3) & an edit script and a mutation that matched nothing ``passed''; a page guard
+matched a body word & edits, interventions and headings asserted \\
 A tie rule in the reference (1) & dead visible blocks ahead of new ones by item order; retracted for a pooled
 fast tier: ``most of the advantage is out of a split-time policy's reach'' & both rules reported; exhaustive
 check on small workloads \\
@@ -39,12 +39,12 @@ magnitude-changing order control; unstated tie and action-space conventions; cre
 test; conventions swept \\
 \bottomrule
 \end{tabular}
-\caption{The thirty-one measurement defects, by mechanism. Each produced a plausible number that matched
+\caption{The thirty-two measurement defects, by mechanism. Each produced a plausible number that matched
 its artifact.}
 \label{tab:defects}
 \end{table*}
 
-Three lessons generalize beyond KV caches, one per convention. \emph{State the order of blocks without
+Three lessons follow, one per convention; the first two also held in Cori's and PrefixSim's simulators. \emph{State the order of blocks without
 evidence}: any reference or policy that gives two blocks the same belief places them by a tie rule, and when
 most blocks have no evidence and the fast tier holds the live ones, the rule is the result; LRU-K named this case in 1993 and left it to a
 ``subsidiary policy''~\cite{oneil1993lruk}. \emph{Count hits the way the engine serves them}: a simulator
@@ -52,7 +52,6 @@ that scores a resident block behind a miss reports what no engine delivers, and 
 prefixes can win on that count and lose on the engine's. \emph{Price what a policy does by the path it
 takes}: a store or a move costs a request what its write path makes it cost, from nothing on an asynchronous
 connector to many times its transfer time on a blocking one under load, so the price has to be measured in
-the stack or bounded, not assumed. Behind all three sits a fourth: treat every convenience choice as a
-variable; the split, trace length, tier capacity, action space, magnitude scale and billing of creations each moved
-a headline by tens of points here. The harness ships with these as sweeps, and with a checker that re-derives every number in
-this paper from its artifact and fails on drift.
+the stack or bounded, not assumed. A fourth sits behind them: treat every convenience choice as a
+variable; the split, trace length, tier capacity, magnitude scale and billing of creations each moved a
+headline by tens of points here. The harness ships them as sweeps, with a checker that fails on drift.

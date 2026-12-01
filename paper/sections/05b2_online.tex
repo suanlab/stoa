@@ -53,8 +53,8 @@ whose asynchronous offloading connector hides stores: its recency host tier agai
 admit planned blocks and never evict (traceA at 0.35$\times$, four interleaved blocks, registered; GPU cache LRU). With a 40\,GB host tier the
 static frequency heuristic is 19.5\% faster in median time to first token, 18.4--20.8\% in every block, since
 it holds 2.4 times the host hits (7.1\% of tokens against 2.9\%, as simulated before the runs); at 120\,GB,
-where recency keeps nearly every reused block, the two are within 1.3\%. Its p99 moves by at most 2.5\%. The
-estimated prior gains 2.0\% and loses 6.0\%. Where moves cost no request time, static still leads recency,
+where recency keeps nearly every reused block, the two are within 1.3\%. Its p99 moves by at most 2.5\%. Against
+recency, the estimated prior is 2.0\% faster at 40\,GB and 6.0\% slower at 120\,GB. Where moves cost no request time, static still leads recency,
 through hits rather than move prices.
 
 Moving a block only once it has paid for the move does not change this. A ski-rental policy, which promotes a

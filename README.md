@@ -51,7 +51,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt      # exact versions the paper's numbers came from, FIRST
 pip install -e . --no-deps                # then the package itself, without re-resolving them
 
-make verify                                # 332 tests (~3 min), then every paper number vs its artifact
+make verify                                # 333 tests (~3 min), then every paper number vs its artifact
 ```
 
 To regenerate the central claims rather than check them, fetch the three Mooncake traces as
@@ -77,7 +77,7 @@ claim to a command and an artifact.
 | `paper/` | LaTeX source (official PVLDB template; the ICDE version is `main_icde.tex`, an earlier PVLDB version `main_pvldb.tex`) |
 | `docs/CONVENTIONS.md` | architecture, commands, and the conventions the codebase holds itself to |
 | `docs/claims_dependency.md` | the lab notebook: every claim, what it depends on, and what was retracted |
-| `tests/` | 332 tests, most of which pin a specific defect we hit |
+| `tests/` | 333 tests, most of which pin a specific defect we hit |
 
 ## What is hand-rolled, and why it matters
 
@@ -91,7 +91,7 @@ The cost is that our GBDT is not `HistGradientBoostingRegressor`, and we say so 
 
 ## Read this before trusting a number
 
-The paper's §9 catalogues **thirty-one measurement defects whose only symptom was a plausible number**;
+The paper's §9 catalogues **thirty-two measurement defects whose only symptom was a plausible number**;
 `docs/claims_dependency.md` records each one, with its fix and the guard that now catches it. The paper
 counts **four retracted claims**: three in its "Retracted claims" row and the split-time "ceiling" (§AZ).
 Two earlier retractions predate the paper's framing and are counted only here. Two of the retractions

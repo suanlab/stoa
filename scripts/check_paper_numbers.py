@@ -515,11 +515,11 @@ if _rv and _sa:
     _T5 = {r["trace"]: r for r in _rv["traces"]}
     assert all(_T5[t]["newsvendor_pct"] == _T5[t]["dead_last_pct"] and _T5[t]["parked_live_visible"] == 0 for t in PROD), \
         "the paper says the newsvendor rule parks exactly the dead blocks on production"
-    claim("newsvendor mean future", f"of the new blocks\n({_T5['conversation']['mean_future_new']:.2f} and "
+    claim("newsvendor mean future", f"the new blocks' mean future ({_T5['conversation']['mean_future_new']:.2f} and "
           f"{_T5['toolagent']['mean_future_new']:.2f} accesses)", "", "reservation")
     _rs5 = _rv["toys"]["tier"]["recovered_share"]
     assert _rs5 >= 0.5, "H5 registered: confirmed on toys (tier-only)"
-    claim("newsvendor recovered share", f"closes {100*_rs5:.1f}\\% of the gap between the dead-last reference and the exhaustive search", "", "reservation")
+    claim("newsvendor recovered share", f"closes {100*_rs5:.1f}\\% of the gap between that reference and the exhaustive search", "", "reservation")
     _S8 = {r["trace"]: r["captured_pct"] for r in _sa["rows"]}
     assert all(_S8[t]["block-old-last"] - _S8[t]["session-old-last"] < 3 for t in PROD), "H8 registered rejection"
     assert all(abs(_S8[t]["block-old-last"] - _S8[t]["session-old-last"]) < 1 for t in PROD), "the paper says under a point"
@@ -539,6 +539,12 @@ if _tc and _el and _ct:
                and _base[t]["captured_pct"]["dead-last"] == _ctr[(t, "tier")]["dead_last_ceiling_pct"] for t in PROD), \
         "the capacity sweep at our capacities disagrees with ceiling_ties.json"
     _sw = [r["tie_rule_swing"] for r in _R]
+    # the abstract's capacity conditions: one eight-GPU node (scale 0.4) and one GPU (the smallest scale)
+    _node = {r["trace"]: r["captured_pct"] for r in _R if r["scale"] == 0.4}
+    claim("abstract: one node", f"({_node['conversation']['dead-first']:.1f}\\% and "
+          f"{_node['conversation']['dead-last']:.1f}\\% at one node)", "", "ties_by_capacity")
+    assert all(r["captured_pct"]["seen-once-last"] == 0 for r in _R if r["scale"] == min(_tc["config"]["scales"])), \
+        "abstract and intro: the seen-once rule recovers nothing at one GPU's worth"
     claim("tie-rule swing across capacities", f"the three bounded tiers move the reference by {min(_sw):.0f}--{max(_sw):.0f} points",
           "", "ties_by_capacity")
     _small = [r for r in _R if r["scale"] == min(_tc["config"]["scales"])]
@@ -1084,8 +1090,9 @@ if _wc:
           f"time to first token, {-max(_w40):.1f}--{-min(_w40):.1f}\\% in every block, since\nit holds "
           f"{_hh['static'] / _hh['lru']:.1f} times the host hits ({100 * _hh['static']:.1f}\\% of tokens against "
           f"{100 * _hh['lru']:.1f}\\%, as simulated before the runs); at 120\\,GB,\nwhere recency keeps nearly every reused "
-          f"block, the two are within {abs(_m120['pct_vs_lru']['static']):.1f}\\%. Its p99 moves by at most {_p99:.1f}\\%. The\n"
-          f"estimated prior gains {-_m40['pct_vs_lru']['prior']:.1f}\\% and loses {_m120['pct_vs_lru']['prior']:.1f}\\%",
+          f"block, the two are within {abs(_m120['pct_vs_lru']['static']):.1f}\\%. Its p99 moves by at most {_p99:.1f}\\%. Against\n"
+          f"recency, the estimated prior is {-_m40['pct_vs_lru']['prior']:.1f}\\% faster at 40\\,GB and "
+          f"{_m120['pct_vs_lru']['prior']:.1f}\\% slower at 120\\,GB",
           "", "write_contract_a6000")
     claim("pooled: 40 GB store-all over none", f"adds {_pp('all_vs_none/traceA1200/40/lmcache@0.35'):.1f}\\% over storing none "
           f"when the store blocks and ${_pp('all_vs_none/traceA1200/40/offload@0.35'):.1f}$\\%", "", "write_contract_a6000")
@@ -1189,6 +1196,9 @@ if _bf:
     assert min(_sk) > 0, "the paper says the exact counts favour W-TinyLFU at every operating point"
     claim("W-TinyLFU sketch", f"which scores {min(_sk):.1f} to {max(_sk):.1f} points\nhigher than a 4-bit Count-Min sketch",
           "", "baseline_fairness")
+    assert not any(_bf["registered"].values()), "8.2 says both registered predictions failed"
+    claim("8.2: failed registrations", f"reaches {_bs['max_lead_ghost1']:.1f} points (we predicted at most 5),\nand the sketch "
+          f"moves W-TinyLFU by up to {_bs['max_abs_sketch_change']:.1f} (at most 2)", "", "baseline_fairness")
     _BF = {(r["trace"], r["cache_frac"]): r for r in _bf["rows"]}
     _g = lambda k: [_BF[(t, 0.02)]["lfu_ghost"][k] for t in ("conversation", "toolagent")]   # noqa: E731
     _pf = [_BF[(t, 0.02)]["lfu_perfect"] for t in ("conversation", "toolagent")]

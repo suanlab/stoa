@@ -52,8 +52,7 @@ most evictions are correct and produce no signal. Measured, ARC receives an adap
 \textbf{3.5--7.3\% of misses}; the regret-based policies read the same channel, which is why they land
 in the same band rather than above it. What signal it does get is not merely sparse but, at
 the smallest tier, directionally wrong: at a 2\% tier ARC drives $p$ to 90\% recency on both traces, while
-the rule that actually wins there is frequency. A workload whose blocks are mostly singletons starves the
-very mechanism adaptive replacement runs on.
+the rule that actually wins there is frequency.
 
 The designs built for one-hit wonders do no better. S3-FIFO~\cite{yang2023s3fifo},
 SIEVE~\cite{zhang2024sieve} and W-TinyLFU~\cite{einziger2017tinylfu}, reimplemented from their papers
@@ -73,9 +72,11 @@ this section therefore hold for frequency that remembers evicted blocks. With co
 best plain rule at the 2\% tier falls to 26.7\% and 69.5\% of Belady, the adaptive family beats it there by
 up to 8.5 points, and S3-FIFO beats it on both traces; from the 5\% tier up the two implementations agree, the
 adaptive gain staying within 3.9 points and no one-hit-wonder design beating the best plain rule. A bounded
-memory recovers most of the difference: keeping the counts of one cache's worth of evicted blocks, as ARC
+memory recovers part of it: keeping the counts of one cache's worth of evicted blocks, as ARC
 keeps its ghosts, lifts our LFU at the 2\% tier from 26.5\% and 69.3\% of Belady to 30.9\% and 71.2\%, and
-four caches' worth to 38.1\% and 74.2\%, against 39.8\% and 74.9\% with every count kept. Counting
+four caches' worth to 38.1\% and 74.2\%, against 39.8\% and 74.9\% with every count kept. Both checks failed
+what we registered: the adaptive lead over the one-cache rule reaches 12.2 points (we predicted at most 5),
+and the sketch moves W-TinyLFU by up to 8.8 (at most 2). Counting
 only the hits before a request's first miss moves libCacheSim's ARC, LeCaR, S3-FIFO and SIEVE by at most 0.3
 points on these traces, CACHEUS by 2.5 and W-TinyLFU by 8.9.
 

@@ -332,6 +332,10 @@ def body_pages(pdf: Path, end_headings: Sequence[str] = ("REFERENCES",)) -> int:
     headings in small caps, which pdftotext renders as "R EFERENCES". The first IEEE build
     therefore found no heading at all -- and raised, as designed, rather than reporting a page
     count it had not measured.
+
+    The match is case-sensitive: both templates set the heading in capitals, and a body line that
+    is just the word "references", which a two-column layout produces, once matched a case-folded
+    comparison on page 4, so the 12-page check passed while the heading sat on page 13 (notebook BT).
     """
     import re
     import shutil
@@ -345,12 +349,12 @@ def body_pages(pdf: Path, end_headings: Sequence[str] = ("REFERENCES",)) -> int:
             "do not treat this as a pass.")
     n = int(subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True,
                            check=True).stdout.split("Pages:")[1].split()[0])
-    wanted = {h.upper().replace(" ", "") for h in end_headings}
+    wanted = {h.replace(" ", "") for h in end_headings}
     for page in range(1, n + 1):
         out = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page), str(pdf), "-"],
                              capture_output=True, text=True, check=True).stdout
         for line in out.splitlines():
-            squashed = re.sub(r"\s+", "", line).upper()
+            squashed = re.sub(r"\s+", "", line)
             if squashed in wanted:
                 return page
     raise RuntimeError(f"none of {list(end_headings)} found as a heading in {pdf.name}; cannot "

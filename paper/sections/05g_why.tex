@@ -4,9 +4,8 @@ Buffer-management theory from the A0 policy to LRU-K~\cite{oneil1993lruk} often 
 referenced independently at a constant rate: the independent reference model. Under it two estimators need
 nothing but the counts. Robbins' identity predicts the mean future count of a block seen $k$ times from the
 number of blocks seen $k$ and $k{+}1$ times; Good--Turing's missing mass predicts the share of accesses that
-go to blocks not yet seen. Stationarity alone does not give either, since a stationary stream whose pages are
-referenced in bursts fails Robbins' identity too; what the test below rejects is the independent reference
-model.
+go to blocks not yet seen. The test below rejects the independent reference model, not stationarity: a
+stationary stream referenced in bursts fails Robbins' identity too.
 
 Both estimators hold once the order is destroyed. With the requests shuffled into random order, the ratio of actual to predicted reuse for
 blocks seen once is 1.04 and 1.05, 0.86--1.31 over twenty shuffles, and the missing mass matches the share

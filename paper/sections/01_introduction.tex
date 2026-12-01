@@ -5,8 +5,8 @@ GPU memory, host memory, remote memory and storage, so that a later request shar
 instead of recomputing it~\cite{qin2024mooncake,gao2024cachedattention,F5_liu2025lmcache,zhang2026polarkv}.
 Which tier holds which block is a buffer-management decision~\cite{pan2025dbperspective}, and like every
 such decision it is evaluated by replaying a trace: let a policy observe part of it, place blocks, and bill
-the rest against a hindsight reference. This paper is about what that evaluation has to fix, because on
-production KV traces the choices it makes silently decide what it reports. We measure three such
+the rest against a hindsight reference. On production KV traces, choices such an evaluation leaves unstated
+decide what it reports. We measure three such
 conventions (\Cref{fig:conventions}), and each reverses a conclusion (one of them our own earlier headline): the tie rule for blocks without evidence, the rule that decides
 which cached blocks count as hits, and the write path that decides what a store costs a request.
 
@@ -28,14 +28,14 @@ belief, zero, and orders them by a tie rule, the case LRU-K left to a ``subsidia
 With the dead blocks first, as item order puts them, the reference reaches \textbf{20.4\% and 15.3\%} of a
 hindsight oracle's advantage (tier-only actions), which suggests that a split-time policy can reach little of it;
 with them last, which costs them nothing, the same reference reaches \textbf{77.8\% and 76.2\%}
-(\Cref{sec:ties}). The swing holds across splits while the fast tier is large beside the live blocks, and
-nearly vanishes at one GPU's worth of KV.
+(\Cref{sec:ties}). These figures are for a fast tier of about two eight-GPU nodes; the swing holds across splits while the tier is
+large beside the live blocks, and nearly vanishes at one GPU's worth of KV.
 
 What the oracle knows can be taken apart. While the live blocks fit in the fastest tier, knowing \emph{which}
 seen blocks are dead is worth as much as knowing every seen block's future (\Cref{sec:ladder}). The prefix
 approximates deadness: a block seen once is dead with probability 0.95 and 0.97, and a rule that parks
 seen-once blocks behind new ones, with no parameters, captures 39.2\% and 43.3\% of the advantage in a static
-bill, and an estimated prior for new blocks 47.0\% and 51.7\% (\Cref{sec:arrival}). Counts mislead because KV
+bill (nothing at one GPU's worth), and an estimated prior for new blocks 47.0\% and 51.7\% (\Cref{sec:arrival}). Counts mislead because KV
 reuse is bounded by sessions~\cite{liu2026fancyeviction}: estimators that assume independent references
 overpredict a seen block's reuse 3.7 to 8.4 times (\Cref{sec:why}).
 
@@ -61,10 +61,9 @@ which any policy that moves blocks stops paying. In an additive cost model, unde
 tried, none of the replayed policies that move blocks beats a static frequency heuristic on the production
 traces, unless a move to the remote tier, which we could not measure, costs less than about a quarter of a read
 plus a write. Inside vLLM, whose asynchronous connector hides moves, a static host tier is still 19.5\% faster
-than its recency tier at 40\,GB, through hits. Reactive replacement stays within a few points of plain rules: the adaptive family (ARC,
-LeCaR, CACHEUS) beats the best plain rule chosen per operating point by at most 4.6 points of Belady when
-frequency remembers evicted blocks (8.5 at the tightest tier when it does not), a learned LRB does not beat ARC,
-and S3-FIFO, SIEVE and W-TinyLFU stay below that per-point best everywhere (\Cref{sec:reaction}).
+than its recency tier at 40\,GB, through hits, and within 1.3\% at 120\,GB. Adaptive replacement (ARC, LeCaR, CACHEUS) beats the best plain rule per operating point by at most 4.6 points
+of Belady when frequency remembers evicted blocks (8.5 at the tightest tier when it does not); LRB, S3-FIFO, SIEVE and W-TinyLFU
+do not beat it (\Cref{sec:reaction}).
 
 \paragraph{Contributions}
 \begin{itemize}
@@ -83,9 +82,8 @@ and S3-FIFO, SIEVE and W-TinyLFU stay below that per-point best everywhere (\Cre
   one-hit-wonder policies do not beat the best plain rule chosen per operating point
   (\Cref{sec:ladder,sec:arrival,sec:fixed}).
   \item \textbf{(C3) An artifact and a record.} Every number regenerates from public traces, on CPU except the GPU
-  timings, and a checker fails on drift; the thirty-one defects that each produced a plausible number on the way here,
-  four of them retracted claims, are catalogued with the control that catches each (\Cref{sec:lessons}),
-  as a record of one project rather than an estimate of how often such defects occur.
+  timings, and a checker fails on drift; the thirty-two defects that each produced a plausible number on the way here,
+  four of them retracted claims, are catalogued with the control that catches each (\Cref{sec:lessons}).
 \end{itemize}
 
 {\sloppy\paragraph{Artifact} Every result in this paper except the GPU timings is regenerated on CPU, without a paid API, by the

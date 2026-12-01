@@ -3456,3 +3456,45 @@ propositions).
 - **The estimated prior at 120 GB.** Its median is 6.0% slower than lru (the paper reports this), while its p99
   is 4.5% lower. It admits fewer reused blocks to the host tier (9.5% of tokens hit there, against 12.2%). The
   paper gives the median only and no mechanism beyond the hit share.
+
+## BT. A page guard that read a body word, and accuracy fixes from the second simulated review (2026-12-01)
+
+**Defect 32: the page guard passed by matching a body word.**
+- **What happened.** `verify.body_pages` ends the body at the first line that equals "REFERENCES" after case
+  folding. A two-column body line consisting of just "references" (§3, page 4) matched it. The 12-page check
+  therefore reported a 4-page body and passed while the heading sat on page 13.
+- **When it was found.** After the accuracy fixes below pushed the heading to page 13 and the checker still
+  passed. The commits before this one had the heading on page 12, checked by hand at each build.
+- **Fix.** The match is now case-sensitive, since both templates set the heading in capitals.
+  `tests/test_verify.py::test_lowercase_body_line_is_not_the_heading` guards it.
+- **Catalogue.** Added to Table `tab:defects` as "unverified reports" (now 3). The count is thirty-two in the
+  abstract, introduction, §9 and README.
+
+**Accuracy fixes.** A second simulated review (by the research agent, `review_sim/vldb_20261201/`, outside the
+repo) raised these; each was checked against the artifacts before changing the text.
+- **Abstract, tie-rule numbers.** The abstract gave 20.4/77.8 for "an eight-GPU node or more". Those values are
+  for the ~1.1 TiB tier, about two nodes; one node (`ties_by_capacity.json`, scale 0.4) gives 21.6/71.1. The
+  abstract now says "about two eight-GPU nodes (21.6% and 71.1% at one node)", and the checker asserts the
+  one-node values.
+- **Seen-once rule's capacity condition.** Its 39.2/43.3 is 0.0 at one GPU's worth (scale 0.05). The abstract
+  and introduction now say so, and the checker asserts the zero.
+- **Stale in-stack sentences.** Two sentences still said no moving policy was replayed in a stack: §7.1
+  (`05f_serving`) and `REPRODUCIBILITY.md` §7. Both now name the static-vs-recency replay.
+- **§8.2 "most of the difference" was wrong for one cache.** The one-cache ghost recovers 4.4 of 13.3 points;
+  four caches recover 11.6. It now reads "part of it". §8.2 also states that both registered predictions of
+  §BS failed (12.2 against at most 5; 8.8 against at most 2), and the checker asserts both numbers and that
+  both registrations are false.
+- **Both vLLM sizes in §1, and a labelled prior comparison.** §1 now gives both host-tier sizes (19.5% faster
+  at 40 GB, within 1.3% at 120 GB). §8.1 now states what the estimated prior's 2.0%/6.0% compares against.
+- **§9's generality claim narrowed.** It said the lessons "generalize beyond KV caches". Now: the first two
+  also held in Cori's and PrefixSim's simulators.
+- **§5.2's "arrival distribution" sentence.** The new blocks' mean future is clairvoyant knowledge, not
+  something a split-time policy has. It is now stated as knowledge of that mean.
+
+**To fit the page, cut:** duplicated sentences in §5.1, §5.5, §8.2 and §9; the action space in the limitations
+(the paper is tier-only); a shorter conclusion and introduction.
+
+**Not done from that plan** (discretionary, for the author):
+- a Table 2 row with the heuristic's opposite order;
+- split-price thresholds for policies other than LRU and cache-on-second-hit;
+- the citation and figure-label cleanups of its item 7.

@@ -16,7 +16,7 @@ attention time, about 1:5. We did not rerun the ladder or the online replays und
 classes, and 6 of the 15 such configurations reorder the hierarchy in a way our fixed capacities cannot express.
 
 Every placement result is a single deterministic run with no confidence interval, though the split,
-trace length, evaluation window, tier capacities, cost weights, tie rule, action space and billing are swept
+trace length, evaluation window, tier capacities, cost weights, tie rule and billing are swept
 rather than fixed; the randomized controls are repeated (twenty request shuffles; ten seeds of LRB at the
 tightest tier and of LeCaR and CACHEUS everywhere), and the ladder, the stationarity test and the age rules are replicated on Alibaba's four traces. The sources
 are KV-block hash streams from transformer prefix caching: independent in provenance, not in mechanism,
