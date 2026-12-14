@@ -3542,3 +3542,29 @@ Left to the author (reviewer-risk items, not errors): Convention 1 reverses no p
 write-path comparison is across two connectors; three abstract claims omit a condition the body states; the
 evidence for the prior's placement; one table for the move price and its thresholds; proof and notation gaps
 in §3; the AI-use statement names Opus 5 and 5.5 only, and this audit was run with Claude Fable 5.2.
+
+### BU addendum: the reviewer-risk items (same day)
+
+- **Scope of Convention 1.** The abstract now says "split-time reference"; C1 already states that none of the
+  online KV-cache studies read uses one.
+- **Abstract conditions.** The matching reversal is "at the smallest cache"; the write-path sentence names the
+  crowded host tier and gives the asynchronous change (-2.8%) with "within the spread of repeated runs" in place
+  of "run-to-run noise" (checked: each rule's five runs range over more than 2.8% of their mean); the online
+  sentence carries "on the production traces unless an unmeasured remote move costs under a quarter". The
+  abstract is 292 words, up from 260.
+- **Write path.** The comparison is between two connectors, not one switch: §7.2 says so, and C1 and the
+  section's last sentence no longer say the write path "decides".
+- **The prior's placement.** §5.4 gives the pseudo-split rates for both traces: new blocks 0.52 and 0.48
+  accesses, seen once 0.30 and 0.27, twice 0.44 and 0.38, three times 0.99 and 1.06 (`hazard_prior.json`).
+- **Move price.** The 0.75-1.87 range is over runs, both directions, blocking and overlapped, and its
+  denominator is the measured read latencies. Ski rental's 0.30 is the highest break-even of any replayed
+  policy (asserted), which reconciles it with the ledgers' 0.28.
+- **Section 3.** Capacities are set from the whole trace; Proposition 1 is "among static placements" and covers
+  an empty faster slot; Proposition 2 keeps the new blocks' order; the algorithm's ledger is M and a move's
+  source u (they clashed with the cost weight's subscript and the split); the five ledgers are named in prose.
+- **§7.2 setup.** How prompts are built, the repeats of the quoted cells, and which SGLang prediction held.
+- **Cut for space:** the artifact paragraph's target list, the LRU-K sentence repeated in §9, the conclusion's
+  checklist, the saturated-link sentence of §8.1, and the threefold-inflation sentence of §3.
+- **AI-use statement.** "Fable 5.2" added to the model list; the rest is the author's text, unchanged.
+- **Not done.** Blocking was not toggled within one connector (needs GPU runs); the derivation of 0.77 in §7.1
+  and a single table of thresholds were left.

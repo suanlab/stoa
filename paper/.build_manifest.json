@@ -1,5 +1,5 @@
 {
-  "pdf": "5b5e54d25643fbed5e82975a1e6b7d013eb24b4f6eadda5f99f191c78b5f5fff",
+  "pdf": "ab319373a254a4f0301983ce26d54a714036797496e3a90b1b1cf5973e146680",
   "sources": {
     "../docs/references.bib": "f92dcff9ce562ad771628e905deb0a33497b4980d0ba60dfef8357e276074176",
     "ACM-Reference-Format.bst": "0590db3b8d255a3af91982ab710f3ace5fcaa52434020c9af8a4f141b00b68f3",
@@ -19,22 +19,22 @@
     "figs/fig_sequential.pdf": "271b849d4e46ea2911eecba5ad5713610b959f5264e359ce5b66ed861397648c",
     "figs/fig_tier_ablation.pdf": "0f65332c927650cbf531f1d522dcdea453e8b70007d75341f61d29fcf0d18ae7",
     "figs/fig_ties.pdf": "6d2fed2e9393a6e810e23526c53e597acc9010a9f6d69d76654ff1396168ee45",
-    "main.tex": "424dadbd1dc6e092ac48c84ae7449bd9e54589be53ae529877d6ba419db3e68f",
+    "main.tex": "3f4d0836039ec089cc7737731b76bed9de05c95bed5929ce26a224c856282e9e",
     "pvldb.sty": "52ad3948f3231b31d2ac90f470c1759e7f96add7b577ec4e267dfbdc87fc4eb2",
-    "sections/01_introduction.tex": "895514288c9ffba94f912e89e5825ffc8c07e0dec8bce9bc240c0ce8de2435ac",
+    "sections/01_introduction.tex": "d71ffb008226bc5a7b875908d78fe9e80b4f97518c95f77e26f3a8f1e8a219d1",
     "sections/02_background.tex": "575f37710418d96502417b48adfa526437b8c82919b04827c007b5637778c792",
-    "sections/03_definitions.tex": "883c64d22d0d61a5d37a7daa85b8f9197421a31608333f1f459d03cebb3eae7e",
+    "sections/03_definitions.tex": "452f5131f1d73af4009f03388b8a60d664657280852c11afbcd66ec98633e07e",
     "sections/04_workloads.tex": "de32f50e96c8989ad108886bce5f4f008a4a77e97dc977be8cd2c07173ee2bf1",
-    "sections/05a_evidence.tex": "0b66f0d60fcc9c00b2d09b4dbe43a9ee09f078375583a6a178c448891ec893ef",
-    "sections/05b1_arrival.tex": "b86d779bc2b08d9fed83550f7c0046ef9b671a371616033eb64e80eb02531fff",
-    "sections/05b2_online.tex": "d31539f4f55e6f384c1317f7d800c8865ee9762fecb347ffd9eb9d5ff25ff6e8",
-    "sections/05c_reaction.tex": "6d60d3bdef1f689b77a6064151c5d4a946592631141ef93b8b786f20547c78ec",
+    "sections/05a_evidence.tex": "fe2e449d819a31ae9133b4a23bdb1142617ebc6a7e581fde44127e2f91d2daaf",
+    "sections/05b1_arrival.tex": "3d6695b1237520cd60373ed80caef66bfae0d3c117ad884b8b1f1f29608bdea7",
+    "sections/05b2_online.tex": "babad67e3d92d05c621c864d672de30f98fd88da46f7a3cd571a5d1ea9f10408",
+    "sections/05c_reaction.tex": "316e901fefac8a6c9d0058b05aeadb3b2d3ca83d23a35c2f73e2949befcf19b4",
     "sections/05f_serving.tex": "794a312fa24210bf78b4310059b67df91e7a50673610acadfc5cf907620f7ec1",
     "sections/05g_why.tex": "abc42989c053a2fd1ff7a2d935951593a7bcf21959619432ae032d3a0b91088f",
     "sections/05h_matching.tex": "a83ba02ca14bc098ada59a122a898cce47a67f7799c1ce2b3818a9f153223d8f",
-    "sections/05i_contract.tex": "5f1e24417bf93fe77479cfb68a68330ea655c83cf84264b0d547be50b3463c6b",
-    "sections/06_lessons.tex": "38a73c9e6e334722ec76a9255fff01edd79688626376fdc1a5865c2d30c02fc2",
+    "sections/05i_contract.tex": "f09be7fffd5e090f9d00859d5bbbcb61077c7d2eb0d2754743e5a6a0ebdd2e6a",
+    "sections/06_lessons.tex": "2f92f8be9cc520dfc51295687bb66529abb5ba5b7a4110dc414e5b58071a6878",
     "sections/07_limits.tex": "ca41d484e92017b86ce52685a402353e30f5c17e67254cda8fc0e369ed09cdd0",
-    "sections/08_conclusion.tex": "5144d5a40eeed3c1404e8a3b4388fd437716782455e20ba3e3cdd71816d64c42"
+    "sections/08_conclusion.tex": "1e840c0307dbfe37c7a4932f5ded45313ecda3538ab7a499bcc7ef0380b8642e"
   }
 }

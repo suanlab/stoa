@@ -378,8 +378,12 @@ if _el and _rs and _ct and _hz and _hzt:
         assert all(abs(v - _bt[(t, a, "new-ahead" if tie == "new-behind" else "new-behind")]) < 1e-9
                    for (t, a, tie), v in _bt.items()), "the estimated prior depends on the tie convention"
     est = _hz["estimates"]
-    claim("new vs seen-once reuse", f"({est['conversation']['h_new']:.2f} against "
-          f"{est['conversation']['m_by_count_bin'][0]:.2f} on conversation)", "", "h_new, m(1)")
+    _e = [est[t] for t in PROD]
+    _m = lambda i: f"{_e[0]['m_by_count_bin'][i]:.2f} and {_e[1]['m_by_count_bin'][i]:.2f}"   # noqa: E731
+    claim("new vs seen-once, twice, three times",
+          f"reused before the real split {_e[0]['h_new']:.2f} and {_e[1]['h_new']:.2f} times each, more than blocks "
+          f"then seen once ({_m(0)}) or\ntwice ({_m(1)}) and less than blocks seen three times ({_m(2)})", "",
+          "h_new, m(1..3)")
     assert all(2 < est[t]["c_star"] < 3 for t in PROD), "the paper places new blocks between count 2 and 3"
     _hzr, _hztr = load("hazard_prior_rescaled.json"), load("hazard_prior_tier_rescaled.json")
     if _hzr and _hztr:
@@ -649,7 +653,8 @@ if _sk:
     _T = _sk["traces"]
     _o = {t: _T[t]["break_even_observed"] for t in PROD}
     claim("ski break-even", f"breaks even at {_o['conversation']['ski']:.2f} and\n{_o['toolagent']['ski']:.2f} of the "
-          f"read-plus-write price, later than LRU ({_o['conversation']['lru']:.2f} and {_o['toolagent']['lru']:.2f})", "", "ski_rental")
+          f"read-plus-write price, the highest\nof any policy we replayed (LRU: {_o['conversation']['lru']:.2f} and "
+          f"{_o['toolagent']['lru']:.2f})", "", "ski_rental")
     _lo = min(_T[t]["ski_min_in_band"] for t in PROD)
     _hi = max(_T[t]["ski_max_in_band"] for t in PROD)
     assert _hi < -5, "H3 registered rejection: below -5% at every price in the band"
@@ -790,6 +795,7 @@ if True:
               "migration_ledger")
         _a0 = [v["ledgers"][l]["alpha_0"] for r in _pr for v in r["policies"].values() for l in _LED
                if v["ledgers"][l]["alpha_0"] is not None]
+        assert not _sk or max(_o[t]["ski"] for t in PROD) >= max(_a0), "ski rental: the highest break-even"
         claim("max break-even multiple, production", f"more than {max(_a0):.2f} of the\nread-plus-write price", "",
               "migration_ledger")
         if _mm:
@@ -845,7 +851,7 @@ if _ss and _sm and _hb:
     claim("headroom pair, tier-only", f"the hindsight oracle saves {_hr[0]:.1f}\\% and {_hr[1]:.1f}\\% of the\n"
           "frequency heuristic's post-split cost", "", "tier_only")
     _otf = [100 * _ss["mooncake"][t]["one_time_frac"] for t in ("conversation", "toolagent")]
-    claim("reaction: whole-trace singletons", f"But {min(_otf):.0f}--{max(_otf):.0f}\\% of the blocks in these traces "
+    claim("reaction: whole-trace singletons", f"But {_otf[0]:.1f}\\% and {_otf[1]:.1f}\\% of the blocks in these traces "
           "are accessed only once in the whole trace", "", "source_stats")
 
 # Table 3's left column (retracted sorted-prefix runs, the record of the reversal): every cell from
@@ -985,7 +991,17 @@ if _wc:
     _sm_early = lambda v: f"${v:.1f}$" if v < 0 else f"{v:.1f}"                        # noqa: E731
     _upp = _ws["pooled"]["all_vs_none/traceA1200/40/lmcache@0.35"]["pct"]
     claim("abstract: near saturation", f"storing every block raises median time to first token by {_upp:.1f}\\% over "
-          "storing none when the connector\nblocks on the save and stays within run-to-run noise", "", "write_contract_a6000")
+          "storing none when the connector blocks on the save and\n"
+          f"by ${_ws['pooled']['all_vs_none/traceA1200/40/offload@0.35']['pct']:.1f}$\\%, within the spread of repeated runs",
+          "", "write_contract_a6000")
+    # "within the spread of repeated runs": the pooled change is smaller than either rule's range over its five runs
+    _sp = [c["p50_ms"] for c in _ws["cells"] if c["workload"] == "traceA1200" and c["host_gb"] == 40
+           and c["speed"] == 0.35 and c["connector"] == "offload" and c["policy"] in ("store-all", "store-none")]
+    assert len(_sp) == 2 and all(len(v) == 5 for v in _sp)
+    assert all(100 * (max(v) - min(v)) / (sum(v) / 5) > abs(_ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"])
+               for v in _sp), "the asynchronous change is not within the run-to-run spread"
+    claim("intro: within the spread", "and changes it by 2.8\\%, within the spread\nof repeated runs", "",
+          "write_contract_a6000")
     claim("intro: near saturation", f"storing\nevery block raises median time to first token by {_upp:.1f}\\% over storing "
           "none when the store blocks the step", "", "write_contract_a6000")
     _up2 = _ws["store_all_minus_store_none"]["lmcache@0.2"]["pct"]
@@ -1131,8 +1147,8 @@ if _wc:
     _pf = _wc["sglang_profile"]["write_through"]
     assert 1.8 < _pf["overlapped_mean_ms"] / _pf["alone_mean_ms"] < 2.2, "the paper says twice as long"
     assert _pf["prefill_overlapped"] * (_pf["overlapped_mean_ms"] - _pf["alone_mean_ms"]) < 100, "a few tens of ms in all"
-    claim("SGLang profile", f"under write-through {_pf['prefill_overlapped']} of {_pf['prefill_kernels']:,}".replace(",", "{,}")
-          + "\nprefill kernels in a 60-second window overlapped a copy", "", "write_contract_a6000")
+    claim("SGLang profile", f"({_pf['prefill_overlapped']} of {_pf['prefill_kernels']:,}".replace(",", "{,}")
+          + "\nprefill kernels overlapped a copy)", "", "write_contract_a6000")
 
 _cr = load("cori_ties.json")
 if _cr:
@@ -1160,7 +1176,7 @@ if _pm:
     assert _lead("freeinference", K16, True) < 1, "registered: the headline survives first-miss scoring"
     claim("PrefixSim headline lead", f"RandomCompute) saves {_lead('freeinference', K16, False):.1f} points more prefill "
           "compute than LRU", "", "prefixsim_matching")
-    claim("abstract: gain and loss", f"policy's {_lead('freeinference', K16, False):.1f}-point gain over LRU into a "
+    claim("abstract: gain and loss", f"policy's {_lead('freeinference', K16, False):.1f}-point\ngain over LRU at the smallest cache into a "
           f"{-_lead('freeinference', K16, True):.1f}-point loss", "", "prefixsim_matching")
     claim("intro: ahead and behind", f"goes from {_lead('freeinference', K16, False):.1f} points ahead\nof LRU to "
           f"{-_lead('freeinference', K16, True):.1f} points behind", "", "prefixsim_matching")

@@ -11,10 +11,9 @@ Whether either pays is set by the price of a move (\Cref{fig:price}). Billed one
 $-400.5$\% and $-401.4$\%, and no replayed arrival-time policy beats the static heuristic; the estimated prior
 keeps 70\% of its static gain only if a move costs at most 7.3\% and 7.2\% of that price. We timed the price on
 one host, an A100 80GB on PCIe Gen4 x16 (six runs, a 64\,MiB Mooncake block of an 8B-class model). A move
-between GPU and host memory costs 0.75--1.87 times the read-plus-write price, and a demotion to the host's
+between GPU and host memory costs 0.75--1.87 times the read-plus-write price at the measured read latencies (the range over runs, both directions, blocking and overlapped), and a demotion to the host's
 rotational disk costs 0.90--1.46 times. The price holds whether a move blocks serving or overlaps it: the two
-copy directions did not overlap on this host, and a background move took the link time of a load. We timed
-with the link saturated; an idle link could hide part of a move, which an additive bill does not represent. Every measured price is at least 10 times that 70\% threshold.
+copy directions did not overlap on this host, and a background move took the link time of a load. Every measured price is at least 10 times that 70\% threshold.
 
 \begin{figure}[t]
   \centering
@@ -62,7 +61,7 @@ leads recency where moves cost no request time, through hits rather than move pr
 
 Moving a block only once it has paid for the move does not change this. A ski-rental policy, which promotes a
 block once its extra access cost from a slower tier reaches the move's price (2-competitive for one block's
-rent-or-buy decision~\cite{karlin1988snoopy}), breaks even at 0.27 and 0.30 of the read-plus-write price, later
-than LRU (0.17 and 0.18), but at every price in the measured band it loses 40.7--97.2\%: each promotion into a
+rent-or-buy decision~\cite{karlin1988snoopy}), breaks even at 0.27 and 0.30 of the read-plus-write price, the highest
+of any policy we replayed (LRU: 0.17 and 0.18), but at every price in the measured band it loses 40.7--97.2\%: each promotion into a
 full GPU tier forces 1.94 and 1.95 demotions on average, 62\% of its move cost, which the rule does not see. Counting them,
 which we tried afterwards, cuts the loss to 4.1--16.8\% but not to zero.

@@ -4,14 +4,15 @@ The additive bill charges a store as a constant paid by the request that creates
 request pays it depends on the connector's write path (\Cref{fig:conventions}c): LMCache's in-process connector
 blocks each step until its saves to host memory complete, while vLLM's offloading connector submits them
 asynchronously. We replayed slices of Alibaba's traceA (1,200 and 600 requests) and coder (600 requests), the
-first third of each warming the caches, open-loop against vLLM 0.11 with the same model on one RTX A6000 (PCIe
+first third of each warming the caches, open-loop at the trace's arrival times scaled, prompts built from the block hashes (equal hashes give equal tokens) with the trace's output lengths, against vLLM 0.11 with the same model on one RTX A6000 (PCIe
 Gen3), with a fresh server per run and one of three store rules sent with each request: store all, store
 none, or a clairvoyant oracle that skips a request's store when it creates no block read again in the slice.
 A 120\,GB host tier is large enough that storing everything and the oracle reach the same host hit ratio on
 traceA; at 40\,GB storing everything crowds the tier. Before the runs we predicted that the oracle would lower
 median time to first token (TTFT; the upper median, the 201st of 400) by at least the store time it removes when the store blocks, more so under
-heavier load, and by under 5\% when it does not unless the tier's hits change. Cells were repeated up to five
-times in a shuffled order (\Cref{fig:contract}).
+heavier load, and by under 5\% when it does not unless the tier's hits change. The cells quoted were run three to five
+times in a shuffled order (\Cref{fig:contract}). The two write paths are two connectors, which differ in more than
+blocking; we did not switch blocking within one.
 
 \begin{figure}[t]
   \centering
@@ -36,8 +37,8 @@ store time an additive bill charges, the blocking path pays 12 to 27 times as mu
 tokens lowers TTFT by 4.7\% on the blocking path and raises it by 6.0\% on the asynchronous one; by tokens, the
 deployable rules we tried store nearly everything or nearly nothing. Medians can move more than means when
 they fall between short and long prompts; under the mean every comparison keeps its sign, and the blocking
-multiples near saturation are 11 to 28. The write path is one more convention an evaluation fixes, and it
-decides whether admission matters. Per 512-token block this host stores in 8.3\,ms, loads from host memory in
+multiples near saturation are 11 to 28. The write path is one more convention an evaluation fixes; between these
+connectors it decided whether admission matters. Per 512-token block this host stores in 8.3\,ms, loads from host memory in
 5.5 and recomputes in 73.1, so under the additive price storing a new block pays above a 12.5\% chance that
 it is read again.
 
@@ -45,15 +46,14 @@ it is read again.
 stores each new block asynchronously when it is created, write-back stores a block, blocking, when it leaves the
 GPU, and a selective write-through is documented to store a block on its second access. With the same GPU
 pool, slice and loads, we predicted from a simulation of those semantics that the selective rule would store
-almost nothing and act like no host tier; three of our four predictions failed. The engine counts a request's
+almost nothing and act like no host tier; three of our four predictions failed (only low host hits at 40\,GB held). The engine counts a request's
 own completion as a second access, so the selective rule stores every request that decodes more than one token,
 and at 120\,GB all three rules cache 26.4\% of prompt tokens (14.3\% without the tier). What differs is
 \emph{when}: storing at completion rather than at creation lowers median TTFT at 120\,GB and 0.35$\times$ by
 22.6, 16.6 and 17.4\% in three runs (the mean by 8.8\% in each; the median by 3.8\% at 0.2$\times$), and the gap
 persists with SGLang's direct transfers in place of its copy kernels, though both rules store asynchronously.
-Profiling rules out contention between copies and prefill as the cause: under write-through 53 of 3{,}495
-prefill kernels in a 60-second window overlapped a copy and ran twice as long, a few tens of milliseconds in
-all; we did not find the cause. Blocking write-back costs 1.5\,ms at
+Profiling rules out contention between copies and prefill (53 of 3{,}495
+prefill kernels overlapped a copy); we did not find the cause. Blocking write-back costs 1.5\,ms at
 0.35$\times$ and 20.5 at 0.2$\times$ at 120\,GB, against the growing penalty we predicted, but at 40\,GB and
 0.35$\times$ it is slower than no hierarchical cache at all (827 against 653\,ms). A policy's name is not its
 write path, and an asynchronous store is free on one engine and not on another.

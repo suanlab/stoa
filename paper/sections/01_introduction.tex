@@ -47,8 +47,8 @@ compute-aware policy goes from 10.4 points ahead of LRU to 19.6 points behind (\
 \paragraph{The write path} Evaluations bill a store, like a move, as a constant per block. Inside a serving stack
 that price is wrong both ways, because what a request pays for a store depends on the connector's write path.
 On a trace slice replayed into vLLM near saturation, storing every block raises median time to first token by
-72.4\% over storing none when the store blocks the step (LMCache), and stays within run-to-run noise when the
-store is asynchronous (vLLM's offloading connector); where admission leaves hits unchanged, a clairvoyant
+72.4\% over storing none when the store blocks the step (LMCache), and changes it by 2.8\%, within the spread
+of repeated runs, when the store is asynchronous (vLLM's offloading connector); where admission leaves hits unchanged, a clairvoyant
 admission rule is 31.1\% faster on the first path and within 0.3\% on the second. In SGLang, a write rule
 documented to store a block on its second access stores every request that decodes a second token, and storing
 at a request's completion rather than at its prefill lowers mean latency by 8.8\% at the heavier load (the
@@ -71,7 +71,7 @@ do not beat it (\Cref{sec:reaction}).
   frame (\Cref{sec:defs}) and measured: the tie rule for blocks without evidence moves a clairvoyant reference
   by 48--63 points with a pooled fast tier (\Cref{sec:evidence}); the matching rule serving engines implement
   reverses a published simulator's headline (\Cref{sec:matching}); and inside a serving stack, whether store
-  admission changes latency is decided by the connector's write path, not by the additive price
+  admission changes latency differs between a blocking and an asynchronous connector, as the additive price cannot
   (\Cref{sec:writepath}). The tie rule decides split-time references, which none of the online KV-cache
   studies we read uses (\Cref{tab:protocols}).
   \item \textbf{(C2) Findings with the conventions fixed}, replicated on Alibaba's traces where the data allow:
@@ -86,8 +86,6 @@ do not beat it (\Cref{sec:reaction}).
   four of them retracted claims, are catalogued with the control that catches each (\Cref{sec:lessons}).
 \end{itemize}
 
-{\sloppy\paragraph{Artifact} Every result in this paper except the GPU timings is regenerated on CPU, without a paid API, by the
-released package at \url{\artifacturl}; \texttt{make verify} re-derives each one from its stored result
-in a few minutes; \texttt{make reproduce-full} regenerates them from the public traces, \texttt{make reproduce-external} the Alibaba
-replication, \texttt{make reproduce-prefixsim} and \texttt{make reproduce-cori} the two external evaluators, and the
-timings and the serving replay need a CUDA host (\texttt{measure\_tier\_costs.py}, \texttt{serving\_replay/}).\par}
+{\sloppy\paragraph{Artifact} The released package at \url{\artifacturl} regenerates every result on CPU, without a paid
+API, except the GPU timings and the serving replays, which need a CUDA host; \texttt{make verify} re-derives
+each one from its stored result in a few minutes.\par}
