@@ -11,9 +11,11 @@ was never submitted. The paper reports what an offline evaluation of KV-block pl
 traces 92.8% and 95.0% of the blocks seen before the split are never read again, and how an evaluation
 orders these and the not-yet-created blocks, all without evidence, is a tie rule: the same clairvoyant
 split-time reference reaches 20.4% / 15.3% of the oracle's advantage with dead blocks first and 77.8% /
-76.2% with them last (tier-only). Knowing which seen blocks are dead is most of the prize; a seen-once
-rule recovers about half of it; online, at measured move prices, nothing that moves blocks beats a static
-frequency heuristic. **Reframed 2026-11-06** after notebook §AZ showed the earlier headline ("84.4% /
+76.2% with them last (tier-only, at a pooled fast tier; the swing nearly vanishes at one GPU's worth of
+KV). While the live blocks fit in the fastest tier, knowing which seen blocks are dead is worth as much as
+knowing their futures; a seen-once rule recovers about half of that in a static bill; online, in an
+additive bill at measured move prices, no replayed policy that moves blocks beats a static frequency
+heuristic. **Reframed 2026-11-06** after notebook §AZ showed the earlier headline ("84.4% /
 87.6% out of a split-time policy's reach", "2.3–4.9x the split ceiling") was that tie rule; sections 3–4
 (the MDP formulation and control-plane sketch) and Table 1 were removed, and the paper was then organized
 around blocks without evidence. Since 2026-11-24 it is organized around three conventions: the tie rule (§5),
@@ -25,8 +27,9 @@ it was never submitted. Since the ICDE version, the paper drops the two LLM-depe
 excuses") and
 demotes the formulation from contribution to frame. See `../docs/claims_dependency.md` §AO.
 
-**Six claims were retracted on the way here**, four of which the paper counts (three in its "Retracted
-claims" row and the split-time "ceiling" of §AZ; the other two predate its framing), including the previous framing ("Ranking Is Not Placement"). Two further sub-claims were
+**The paper counts four retracted claims** (§9): the three in its "Retracted claims" row, including the
+previous framing ("Ranking Is Not Placement"), and the tie rule behind the split-time "ceiling" (§AZ). Two
+earlier retractions predate its framing and are recorded only in the notebook. Two further sub-claims were
 falsified (§AC) and then withdrawn with two more readings when an audit found the arrival-time
 experiment leaky (§AP); re-verifying that fix withdrew two more (§AQ), six in all. See
 `../docs/claims_dependency.md` §I, §T, §U (the retractions), §AC, §AP, §AQ, and
@@ -85,35 +88,41 @@ Verified from the official guidelines (vldb.org/2027/submission-guidelines.html,
 | Caps | two submissions per author per month, twelve per volume; concurrent submissions must be declared |
 
 Category fit: EA&B papers give "new ways to evaluate existing methods and systems" and "characterization
-of workloads in real-world deployments" — here, of the split-instant evaluation protocol itself, and of
-ARC, LeCaR, CACHEUS and LRB on production KV traces.
+of workloads in real-world deployments" — here, of three conventions that KV-cache tiering evaluations
+leave unstated (the tie rule, the matching rule, the write path), and of ARC, LeCaR, CACHEUS, LRB, S3-FIFO,
+SIEVE and W-TinyLFU on production KV traces.
 
 Reproducibility package: `../REPRODUCIBILITY.md` and `make verify`.
 
 ## Length
 
-The paper's body, acknowledgements included, ends on page 9, where the references begin: about three of
-the twelve pages are unused, left for what reviewers will ask. Measure the body,
+The paper's body, acknowledgements included, ends on page 12, where the references begin: the twelve
+pages are used. Measure the body,
 not the file: `stoa.verify.body_pages` with REFERENCES as the end heading is the quantity the venue
-constrains. Block-move costs are measured on one A100 PCIe host (§AX); a full serving deployment
-(vLLM+LMCache), NVMe and the remote RDMA tier remain unmeasured.
+constrains. Block-move costs are measured on one A100 PCIe host (§AX), per-block prices in vLLM + LMCache
+on the same host (§BE), and store admission and host-tier placements are replayed inside vLLM and SGLang on
+one RTX A6000 (§BM, §BR); NVMe and the remote RDMA tier remain unmeasured.
 
 ## Figures
 
-Generated into `figs/` from `experiments/*.json` by `../scripts/make_figures.py`. **Three are embedded:**
-`fig_ties.pdf` (the reference under both tie rules across splits), `fig_price.pdf` (captured share against
-the price of a move) and `fig_reactive.pdf` (reactive envelope, ARC and LRB). The control-plane schematic `fig_architecture.pdf`
-was dropped with §IV's compression (2026-10-20). The other ten are produced for a longer version and are *not* in the
-paper — notably `fig_locomo_baselines.pdf` (leak-free LoCoMo: per-query retrieval dominates any
-query-agnostic placement) and `fig_capacity_ladder.pdf`.
+Generated into `figs/` by `../scripts/make_figures.py`, the data figures from `experiments/*.json`.
+**Four are embedded:** `fig_conventions.pdf` (the three conventions, a schematic; §1), `fig_ties.pdf` (the
+reference under both tie rules, with the dead-known reference and the seen-once rule, against the size of
+the GPU tier; §5.2), `fig_contract.pdf` (median time to first token per replay run by write path and store
+rule; §7.2) and `fig_price.pdf` (captured share against the price of a move; §8.1). The control-plane
+schematic `fig_architecture.pdf` was dropped when the control-plane section was compressed (2026-10-20),
+and `fig_reactive.pdf` (reactive envelope, ARC and LRB) is no longer embedded. The others in `figs/` were
+produced for longer or earlier versions and are *not* in the paper — notably `fig_locomo_baselines.pdf`
+(leak-free LoCoMo: per-query retrieval dominates any query-agnostic placement) and
+`fig_capacity_ladder.pdf`.
 
 An earlier revision of this paragraph named `fig_capacity_ladder.pdf` as one of the two used. It
 appears in no `.tex` file and never has; its description was edited twice without the premise being
 checked. `check_paper_numbers.py` now derives figure coverage from the `\includegraphics` calls
 themselves, so a rule aimed at an unused figure — or a used figure with no rule — fails the run.
 
-`fig_reactive` prefers **`reactive_real_full_lrb.json`** (the `--lrb` run) and falls back to
-`reactive_real_full.json`; it never reads a subsampled run. The run script derives its output name from
+`fig_reactive`, though no longer embedded, prefers **`reactive_real_full_lrb.json`** (the `--lrb` run, which
+the paper's §8.2 tables read) and falls back to `reactive_real_full.json`; it never reads a subsampled run. The run script derives its output name from
 the scale (`_full` vs `_sub{N}`) precisely so a subsample cannot overwrite the full-trace artifact the
 paper reads — an earlier revision had two such files diverge silently.
 
@@ -124,11 +133,12 @@ paper reads — an earlier revision had two such files diverge silently.
 | §1 Introduction, §2 Background (with the evaluation-protocol table) | complete; references verified (notebook §BC) |
 | §3 What an evaluation has to fix | the static problem and two propositions (oracle optimality; the reference depends on the tie order only through its zero-belief blocks), the three conventions, then split, billing, references, move ledgers; every result tier-only |
 | §4 Workloads | Mooncake x3, Alibaba Qwen x4, PrefixSim's two traces; A100 host for move timings, A6000 host for the serving replay |
-| §5 Convention 1: the tie rule (5.1–5.6) | dead shares, tie-rule references and their capacity dependence (`ties_by_capacity.json`, scale 0.05 ≈ one GPU), evidence ladder, arrival-time admission, why (Robbins / Good–Turing, age and session rules) |
+| §5 Convention 1: the tie rule (5.1–5.5) | 5.1 dead shares; 5.2 tie-rule references, their capacity dependence (`ties_by_capacity.json`, a twentieth of the tiers ≈ one GPU's worth) and the tie rule in Cori's simulator (`cori_ties.json`); 5.3 what the oracle knows, in parts (`evidence_ladder.json`); 5.4 deciding at arrival and the estimated prior; 5.5 why (Robbins / Good–Turing, evaluation window, age and session rules) |
 | §6 Convention 2: which hits count | PrefixSim on its own traces: counted as vLLM/SGLang match, RandomCompute's +10.4-point lead over LRU becomes −19.6 (`run_prefixsim_audit.py`) |
-| §7 Convention 3: what a store costs (7.1–7.2) | vLLM + LMCache per-block prices on the A100 (`serving_tiers_a100.json`); store admission replayed into vLLM through a blocking (LMCache) and an asynchronous (offloading) connector on one RTX A6000, and SGLang HiCache's three write policies (`write_contract_a6000.json`, `run_write_contract.py`, `serving_replay/`) |
-| §8 With the conventions fixed (8.1–8.2) | recency, measured move price, five ledgers, ski rental, the measured latency table; reaction: ARC/LeCaR/CACHEUS/LRB + S3-FIFO/SIEVE/W-TinyLFU and libCacheSim's implementations |
-| §9 What the measurement took | thirty-one defects, four retracted claims |
+| §7 Convention 3: what a store costs (7.1–7.2) | vLLM + LMCache per-block prices on the A100 (`serving_tiers_a100.json`) and the results rerun under them (`measured_table.json`); store admission replayed into vLLM through a blocking (LMCache) and an asynchronous (offloading) connector on one RTX A6000, and SGLang HiCache's three write policies (`write_contract_a6000.json`, `run_write_contract.py`, `serving_replay/`) |
+| §8 With the conventions fixed (8.1–8.2) | 8.1 recency, measured move price, five ledgers, one ledger for static and online, a static against a recency host tier replayed inside vLLM (`write_contract_a6000.json`, `summary.moving_vs_static`), ski rental; 8.2 reaction: ARC/LeCaR/CACHEUS/LRB + S3-FIFO/SIEVE/W-TinyLFU and libCacheSim's implementations |
+| §9 What the measurement took | thirty-two defects, four retracted claims |
+| §10 Limitations, §11 Conclusion | one host per measurement, an additive per-block bill, a declared latency table rerun under the measured one, reimplemented baselines |
 
 Every number in the paper is asserted against its artifact by `../scripts/check_paper_numbers.py`; run it
 after regenerating any experiment.

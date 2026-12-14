@@ -48,14 +48,17 @@ pays under the reread ledger or with GPU--host moves at 1.87. The conclusion the
 move costing at least about a quarter of a read plus a write, which we did not measure, and on a move taking
 link time a load needs, as on our A100 host. An asynchronous store left the request's path entirely at the
 loads of \Cref{sec:contract}, where the link had time to spare; where moves are hidden the same way, the bill
-falls toward the free ledger, which bounds what recency could gain. We therefore replayed it inside vLLM,
-whose asynchronous offloading connector hides stores: its recency host tier against static host tiers that
-admit planned blocks and never evict (traceA at 0.35$\times$, four interleaved blocks, registered; GPU cache LRU). With a 40\,GB host tier the
+falls toward the free ledger, which bounds what recency could gain. We therefore replayed one tier inside vLLM,
+whose asynchronous offloading connector hides stores: under an LRU GPU cache, its recency host tier against host
+tiers that admit a fixed plan and never evict (traceA at 0.35$\times$, four interleaved blocks, registered). This
+is admission to one tier, not the multi-tier moves of the free ledger above. The plans rank the warm-up's blocks
+as the heuristic and the prior do: at 40\,GB the heuristic's plan holds warm-up blocks only, 97\% of them seen
+once, in first-appearance order, and the prior's 120\,GB plan uses the number of later arrivals. With a 40\,GB host tier the
 static frequency heuristic is 19.5\% faster in median time to first token, 18.4--20.8\% in every block, since
 it holds 2.4 times the host hits (7.1\% of tokens against 2.9\%, as simulated before the runs); at 120\,GB,
 where recency keeps nearly every reused block, the two are within 1.3\%. Its p99 moves by at most 2.5\%. Against
-recency, the estimated prior is 2.0\% faster at 40\,GB and 6.0\% slower at 120\,GB. Where moves cost no request time, static still leads recency,
-through hits rather than move prices.
+recency, the estimated prior is 2.0\% faster at 40\,GB and 6.0\% slower at 120\,GB. At the small tier, static
+leads recency where moves cost no request time, through hits rather than move prices.
 
 Moving a block only once it has paid for the move does not change this. A ski-rental policy, which promotes a
 block once its extra access cost from a slower tier reaches the move's price (2-competitive for one block's

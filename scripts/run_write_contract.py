@@ -49,6 +49,9 @@ OFFHIT = re.compile(r"STOA_HITS reqs=\d+ measured_reqs=(\d+) measured_tokens=(\d
                     r"measured_host_hit=(\d+)")
 SKIP = re.compile(r"STOA_SKIPSTORE calls=\d+ store_jobs=\d+ stored_gpu_blocks=(\d+) skipped_reqs=\d+")
 STATIC = re.compile(r"STOA_STATIC stored=(\d+) skipped_full=(\d+) admitted_known=(\d+)")
+CLIENT_BM = "e43f13494e7dac4925debc8ed6739356797661125b2d8553fc4dac396de78b2f"
+HARNESS_C4 = ("client.py", "skipstore_connector.py", "staticstore_connector.py", "plan_static.py", "run_one.sh",
+              "campaigns/campaign4.sh", "campaigns/campaign4_runs.txt")
 HARNESS = ("client.py", "skipstore_connector.py", "make_workload.py", "client_sgl.py")
 SGL_POLICIES = ("write_through", "write_through_selective", "write_back")
 
@@ -99,6 +102,41 @@ def parse_sgl(stem: Path) -> dict:
             "cached_tokens": sum(r["cached_tokens"] or 0 for r in ok)}
 
 
+def plan_composition(c4: Path) -> dict:
+    """What the campaign4 plans admit (plan_static.py on the same slice): the warm-up's visible blocks by count,
+    how many new blocks each plan admits, and whether a plan needs the number of later arrivals to be built."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "serving_replay"))
+    import plan_static
+    rows = sorted((json.loads(line) for line in open(ROOT / "data" / "bailian_qwen_traceA_blksz_16.jsonl")),
+                  key=lambda r: r["timestamp"])
+    sl, warm = rows[10000:10600], 200
+    first, count = {}, {}
+    for i, r in enumerate(sl):
+        for h in r["hash_ids"]:
+            first.setdefault(h, i)
+            if i < warm:
+                count[h] = count.get(h, 0) + 1
+    seen = [h for h in first if first[h] < warm]
+    new = [h for h in first if first[h] >= warm]
+    c3 = sum(1 for h in seen if count[h] >= 3)
+    out = {"visible_blocks": len(seen), "visible_seen_once": sum(1 for h in seen if count[h] == 1),
+           "visible_seen_3plus": c3, "new_blocks": len(new), "host": {}}
+    for gb in (40, 120):
+        cap = int(gb * 1024 / 2.0)
+        P = plan_static.plans(sl, warm, cap)
+        plan = {k: {str(i): [j for j, h in enumerate(r["hash_ids"]) if h in adm] for i, r in enumerate(sl)}
+                for k, adm in P.items()}
+        assert plan == json.loads((c4 / f"plan_static_{gb}.json").read_text()), "the plan that ran is not reproduced"
+        newset = set(new)
+        out["host"][str(gb)] = {
+            "slots": cap, "sha256": sha256(c4 / f"plan_static_{gb}.json"),
+            "static_new_admitted": len(P["static"] & newset), "prior_new_admitted": len(P["prior"] & newset),
+            # the prior ranks counts 2 and 1 behind every new block, so admitting any of them fixes how many new
+            # blocks arrive in the window: hindsight on the number of arrivals
+            "prior_low_count_admitted": max(0, cap - c3 - len(new))}
+    return out
+
+
 def collect(d: Path) -> None:
     runs = {}
     for stage, (_s, _cap, _wl, warm) in STAGES.items():
@@ -143,7 +181,12 @@ def collect(d: Path) -> None:
     # run back to back; runs.txt adds a block id, load.txt the host's load average before each run. Kept out
     # of the pooled cells: the host was shared and loaded, so only comparisons within a block are used.
     c4 = d / "campaign4"
+    here = Path(__file__).resolve().parent / "serving_replay"
+    c4_harness, c4_plans = None, None
     if c4.exists():
+        assert (c4 / "runs.txt").read_bytes() == (here / "campaigns" / "campaign4_runs.txt").read_bytes()
+        c4_harness = {n: sha256(here / n) for n in HARNESS_C4}
+        c4_plans = plan_composition(c4)
         # load.txt: "N CAP CONN POLICY blockB start EPOCH L1 L5 L15" before a run, "N end EPOCH L1 L5 L15" after;
         # load_trace.txt: "EPOCH L1 L5 L15 GPU1_MIB" every 30 s. Registered exclusion rule (notebook BR): a run is
         # excluded if any sample during it has a 1-min load above 20.
@@ -182,7 +225,6 @@ def collect(d: Path) -> None:
               for k, pat in (("cpu_retrieve_ms_8192", re.compile(r"Retrieved (\d+) out of \d+ required tokens.*?cost "
                                                                  r"([\d.]+) ms")),
                              ("cpu_store_ms_8192", re.compile(r"Stored (\d+) out of total \d+ tokens.*?cost ([\d.]+) ms")))}
-    here = Path(__file__).resolve().parent / "serving_replay"
     OUT.write_text(json.dumps({
         "producer": "scripts/serving_replay/matrix.sh on one RTX A6000 48 GB (PCIe Gen3 x16, driver 570.133.07; "
                     "GPU 0 of the same host ran another vLLM server at full utilisation throughout); "
@@ -195,7 +237,12 @@ def collect(d: Path) -> None:
                   "gpu_memory_utilization": 0.53, "lmcache_chunk_tokens": 256, "max_model_len": 24576},
         # byte-identical to what ran; run_one.sh as run (e434a43f...) differed from the committed one only in
         # defaulting STOA_ENV / STOA_HF to the GPU host's paths
+        # client.py is the campaign4 version; campaigns 1-3 and the stages ran the one before it gained the static
+        # and prior policies and --store-plan (git 3779545, sha256 below), with the other three files unchanged
         "harness_sha256": {n: sha256(here / n) for n in HARNESS},
+        "harness_sha256_before_campaign4": {"client.py": CLIENT_BM},
+        "harness_sha256_campaign4": c4_harness,
+        "campaign4_plans": c4_plans,
         "stages": {k: {"stage": s, "host_tier_gb": cap, "workload": wl, "warmup": w}
                    for k, (s, cap, wl, w) in STAGES.items()},
         "workloads": workloads, "runs": runs,
@@ -210,6 +257,9 @@ def collect(d: Path) -> None:
 
 
 def pct(v: list[float], q: float) -> float:
+    """Nearest-rank quantile, upper: the median of 400 values is the 201st, not the mean of the 200th and 201st.
+    Every "median" of this artifact and of the paper's serving replays is this one; the midpoint median moves
+    the campaign4 comparison by 0.1 point (static against lru at 40 GB: -19.4% for -19.5%)."""
     v = sorted(v)
     return v[min(len(v) - 1, int(q * len(v)))]
 

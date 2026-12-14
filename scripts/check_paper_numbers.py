@@ -541,8 +541,15 @@ if _tc and _el and _ct:
     _sw = [r["tie_rule_swing"] for r in _R]
     # the abstract's capacity conditions: one eight-GPU node (scale 0.4) and one GPU (the smallest scale)
     _node = {r["trace"]: r["captured_pct"] for r in _R if r["scale"] == 0.4}
-    claim("abstract: one node", f"({_node['conversation']['dead-first']:.1f}\\% and "
-          f"{_node['conversation']['dead-last']:.1f}\\% at one node)", "", "ties_by_capacity")
+    claim("abstract: one node, both traces",
+          f"({_node['conversation']['dead-first']:.1f}\\% and {_node['toolagent']['dead-first']:.1f}\\%, and "
+          f"{_node['conversation']['dead-last']:.1f}\\% and {_node['toolagent']['dead-last']:.1f}\\%, at one node)",
+          "", "ties_by_capacity")
+    # "two to three eight-GPU nodes": the pooled tier over the one-node tier
+    _nodes = [_base[t]["gpu_slots"] / r["gpu_slots"] for t in PROD for r in _R if r["scale"] == 0.4 and r["trace"] == t]
+    assert all(2 < x < 3 for x in _nodes), _nodes
+    claim("pooled tier in nodes", "pooled over two to three eight-GPU nodes", [round(x, 2) for x in _nodes],
+          "ties_by_capacity")
     assert all(r["captured_pct"]["seen-once-last"] == 0 for r in _R if r["scale"] == min(_tc["config"]["scales"])), \
         "abstract and intro: the seen-once rule recovers nothing at one GPU's worth"
     claim("tie-rule swing across capacities", f"the three bounded tiers move the reference by {min(_sw):.0f}--{max(_sw):.0f} points",
@@ -1079,6 +1086,16 @@ if _wc:
           f"tier at all, through the asynchronous one\n{-_pp('all_vs_no_tier/traceA600/120/offload@0.35'):.1f}\\% faster", "",
           "write_contract_a6000")
     # in-vLLM moving vs static host tier (campaign4, notebook BR): registered P1-P3 must hold on clean blocks
+    # what the campaign4 plans admit (regenerated and compared with the plans that ran by the collector)
+    _cp = _wc["campaign4_plans"]
+    assert _cp["host"]["40"]["static_new_admitted"] == 0, "at 40 GB the heuristic's plan holds warm-up blocks only"
+    assert _cp["host"]["120"]["prior_low_count_admitted"] > 0, "the prior's 120 GB plan uses the number of arrivals"
+    assert _cp["host"]["40"]["prior_low_count_admitted"] == 0
+    claim("campaign4: static plan at 40 GB", f"{100 * _cp['visible_seen_once'] / _cp['visible_blocks']:.0f}\\% of them seen\nonce",
+          "", "write_contract_a6000")
+    assert set(_wc["harness_sha256_campaign4"]) >= {"staticstore_connector.py", "plan_static.py", "run_one.sh",
+                                                    "campaigns/campaign4.sh", "campaigns/campaign4_runs.txt"}
+    assert _wc["harness_sha256_before_campaign4"]["client.py"] != _wc["harness_sha256"]["client.py"]
     _mv = _ws["moving_vs_static"]
     assert all(_mv["registered"].values()), _mv["registered"]
     _m40, _m120 = _mv["per_host_gb"]["40"], _mv["per_host_gb"]["120"]

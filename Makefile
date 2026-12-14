@@ -1,11 +1,13 @@
 # Tiered reproduction for a reproducibility committee (PVLDB Vol. 20 EA&B: "there are no excuses").
 #
 # The claim->command->artifact table in REPRODUCIBILITY.md is complete but not ordered by cost:
-# some rows take seconds, one takes 2.5 hours, and two need a paid API key. A committee member
+# some rows take seconds, one takes 2.5 hours, two need a paid API key, and the raw GPU runs need a CUDA host
+# (their results are committed; see REPRODUCIBILITY.md section 1). A committee member
 # should not have to read twenty rows to find out which is which. These targets are that ordering.
 #
 #   make verify          ~3 min, no data, no network    -- does the shipped artifact hold together?
-#   make reproduce-fast  ~2.5 h, Mooncake traces only   -- the central claims, from scratch (154 min, clean clone)
+#   make reproduce-fast  about 2.5 h or less, Mooncake traces only -- the central claims, from scratch
+#                        (154 min from a clean clone before seven uncited steps moved to reproduce-full)
 #   make reproduce-full  ~6 h,    + the LRB sweep       -- everything CPU-only
 #   make reproduce-prefixsim ~3 h, + a C++ toolchain, ~0.3 GB -- a third-party simulator on its own traces
 #   make reproduce-llm   ~3 h,    + OPENAI_API_KEY, ~$5 -- the two claims that cannot be free
@@ -22,7 +24,7 @@ SHELL := /bin/bash
 help:
 	@echo "make verify          — 333 tests + every paper number against its artifact (no data needed)"
 	@echo "make data-check      — are the traces present and the right length?"
-	@echo "make reproduce-fast  — regenerate the central claims from the Mooncake traces (~2.5 h, mostly single-threaded)"
+	@echo "make reproduce-fast  — regenerate the central claims from the Mooncake traces (about 2.5 h or less, mostly single-threaded)"
 	@echo "make reproduce-full  — the above plus the LRB hyperparameter sweep (~6 h)"
 	@echo "make reproduce-cori     — Cori's page-scheduler simulator under eight tie orders (~1 h on 48 cores, Python 2.7)"
 	@echo "make reproduce-prefixsim — PrefixSim on its own traces with first-miss scoring (~3 h, C++ toolchain)"
@@ -50,23 +52,21 @@ data-check:
 	@echo "truncated download changes the numbers silently."
 
 # --- tier 1: the central claims, CPU only, no API key -------------------------------------
-# run_capacity_ladder.py writes the SUPERSEDED capacity_ladder.json by default; the paper
-# cites the repaired-metric run, so the output path is explicit. An earlier version of this
+# run_capacity_ladder.py writes the SUPERSEDED capacity_ladder.json by default; the checker
+# loads the repaired-metric run, so the output path is explicit. An earlier version of this
 # target omitted it and regenerated the retracted artifact.
+# Every step here writes an artifact that the checker loads or that a later step reads
+# (run_online_admission.py reads tier_only.json, which run_tier_only.py builds by running
+# run_reachable_ceiling.py and run_arrival_admission.py in-process, tier-only). Steps whose
+# artifacts nothing here reads are in reproduce-full, marked "not cited by the current paper".
 reproduce-fast: data-check
-	$(PY) scripts/run_reachable_ceiling.py
 	$(PY) scripts/run_headroom_by_length.py
 	$(PY) scripts/run_arrival_admission.py
-	$(PY) scripts/run_arrival_diagnostics.py
 	$(PY) scripts/run_belief_controls.py
 	$(PY) scripts/run_capacity_ladder.py --out experiments/capacity_ladder_fixed.json
 	$(PY) scripts/run_calibration_sensitivity.py
-	$(PY) scripts/run_weight_sensitivity.py
 	$(PY) scripts/run_tier_only.py
-	$(PY) scripts/run_arrival_admission.py --ref-scale reuse --out experiments/arrival_admission_reuse.json
-	$(PY) scripts/run_tier_only.py --ref-scale reuse
-	# The estimated prior for unseen blocks (V-C), equal-exposure diagnostics, the length dependence
-	# of the reachable share (V-B); notebook AS.
+	# The estimated prior for new blocks (section 5.4; notebook AS), and its rescaled variant (section 10).
 	$(PY) scripts/run_hazard_prior.py
 	$(PY) scripts/run_hazard_prior.py --tier-only
 	$(PY) scripts/run_hazard_prior.py --rescale-cstar
@@ -75,9 +75,7 @@ reproduce-fast: data-check
 	$(PY) scripts/run_reactive_cost.py
 	$(PY) scripts/run_measured_migration.py   # from the committed raw A100 timings; no GPU needed
 	$(PY) scripts/run_migration_ledger.py
-	$(PY) scripts/run_equal_horizon.py
-	$(PY) scripts/run_reachable_by_length.py
-	# Blocks without evidence (V-A-C; notebook AZ-BD): the cheap pieces. The ladder itself (~1.5 h)
+	# Blocks without evidence (sections 5.1-5.3; notebook AZ-BD): the cheap pieces. The ladder itself (~1.5 h)
 	# and the tie-rule check with its exhaustive toy search (~15 min) are in reproduce-full.
 	$(PY) scripts/run_reuse_split.py
 	$(PY) scripts/run_prefix_validity.py
@@ -108,19 +106,33 @@ reproduce-full: reproduce-fast
 	$(PY) scripts/run_lrb_retraction.py
 	$(PY) scripts/run_lrb_sweep.py
 	$(PY) scripts/run_split_sensitivity.py
-	# The agentic source (kv-cache-tester; download per data/README.md): Table 2, Table 3, and the
-	# eviction-signal inversion. None of these had a target until the 2026-10-19 pass.
+	# Not cited by the current paper (kept for the notebook): the split-time "ceiling" on its own, whose
+	# reading is withdrawn (notebook AZ), the exposure diagnostics, the cost-weight sweep (section 10 names
+	# the weights among the swept choices and cites no number from it), the reuse-scale
+	# reference runs, the equal-horizon evaluation and the reachable share by trace length. Nothing in
+	# reproduce-fast and nothing in the checker reads their artifacts, so they moved here from reproduce-fast.
+	$(PY) scripts/run_reachable_ceiling.py
+	$(PY) scripts/run_arrival_diagnostics.py
+	$(PY) scripts/run_weight_sensitivity.py
+	$(PY) scripts/run_arrival_admission.py --ref-scale reuse --out experiments/arrival_admission_reuse.json
+	$(PY) scripts/run_tier_only.py --ref-scale reuse
+	$(PY) scripts/run_equal_horizon.py
+	$(PY) scripts/run_reachable_by_length.py
+	# Workload statistics (section 4): the paper cites the Mooncake rows of source_stats.json, but the
+	# script loads both sources, so it needs the kv-cache-tester download (data/README.md).
 	$(PY) scripts/run_source_stats.py
+	# The agentic source (kv-cache-tester) itself is not cited by the current paper (kept for the
+	# notebook; cut 2026-11-24, notebook BN): the eviction-signal inversion and the sampling study.
 	$(PY) scripts/run_reactive_kvct.py
 	$(PY) scripts/run_sampling_study.py --sizes 20,40 --draws 4
-	# Table 3's left column: the retracted sorted-prefix runs, kept reproducible as the record.
+	# The retracted sorted-prefix runs (section 9's +88% reversing to -48%), kept reproducible as the record.
 	$(PY) scripts/train_kvct_placement.py --convs 40 --out experiments/kvct_placement_fixed.json
 	for n in 70 100 150; do $(PY) scripts/train_kvct_placement.py --convs $$n --out experiments/kvct_placement_n$$n.json; done
 	$(PY) scripts/run_locomo_power.py
 	$(PY) scripts/make_figures.py
 	$(PY) scripts/check_paper_numbers.py
 
-# --- external replication: Alibaba's Bailian traces (several GB download; cited in V-C) -------
+# --- external replication: Alibaba's Qwen Bailian traces (several GB download; sections 5.3-5.5) ---
 reproduce-external:
 	$(PY) scripts/run_bailian.py --birthx
 	$(PY) scripts/run_bailian_hazard.py
@@ -129,9 +141,8 @@ reproduce-external:
 	$(PY) scripts/run_age_rules.py --bailian
 	$(PY) scripts/check_paper_numbers.py
 
-# A third-party simulator on its own public traces (section 5.10, notebook BK): builds PrefixSim at a pinned
-# commit with one scoring patch, downloads its two traces at a pinned revision (~0.3 GB, SHA-256 checked),
-# and runs ~3 h on 8 jobs. Needs CMake, Ninja, pkg-config, glib, zstd, xxhash (see the script's docstring).
+# The tie rule in a published evaluator outside KV caching (section 5.2, notebook BP): clones Cori's simulator
+# at a pinned commit and reruns it unmodified under eight tie orders. Needs a Python 2.7 with numpy.
 CORI_DIR ?= /tmp/stoa-cori
 PY27 ?= python2.7
 reproduce-cori:
@@ -139,6 +150,10 @@ reproduce-cori:
 	$(PY) scripts/run_cori_tie_audit.py run $(CORI_DIR) --python $(PY27) --jobs 48
 	$(PY) scripts/run_cori_tie_audit.py collect $(CORI_DIR)
 
+# A third-party simulator on its own public traces (section 6, notebook BK): builds PrefixSim at a pinned
+# commit with one scoring patch, downloads its two traces at a pinned revision (~0.3 GB, SHA-256 checked),
+# and runs ~3 h on 8 jobs. Needs CMake, Ninja, pkg-config, glib, zstd, xxhash (see the script's docstring).
+# Its last step replays the Mooncake traces through libCacheSim's policies (section 8.2, notebook BL).
 PREFIXSIM_DIR ?= /tmp/stoa-prefixsim
 reproduce-prefixsim:
 	$(PY) scripts/run_prefixsim_audit.py setup $(PREFIXSIM_DIR)

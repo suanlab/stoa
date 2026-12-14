@@ -3498,3 +3498,47 @@ repo) raised these; each was checked against the artifacts before changing the t
 - a Table 2 row with the heuristic's opposite order;
 - split-price thresholds for policies other than LRU and cache-on-second-hit;
 - the citation and figure-label cleanups of its item 7.
+
+## BU. A full audit before the abstract deadline (2026-12-14)
+
+Three passes at HEAD 53c8fa0: artifacts and raw logs against the text, a PDF-only read by a reader with no
+project context, and `make verify` on a fresh clone (passed: 201 checks, 333 tests). No recomputed number
+disagreed with the paper beyond rounding. What the checker could not see, and what changed:
+
+- **Abstract.** "(21.6% and 71.1% at one node)" paired conversation's dead-first and dead-last where every
+  other pair in the sentence is conversation and toolagent; it now gives both traces (21.6/16.1 and 71.1/69.8).
+  The pooled tier is 2.5 one-node tiers (18,279 / 7,311 slots), so "about two eight-GPU nodes" became "two to
+  three". Both are now checker claims.
+- **Recency and prefixes.** §6 said recency "never keeps a block whose parent it has evicted"; §3 says recency
+  gives no such guarantee and that the absence of such hits is a property of the traces. §6 now defers to §3.
+- **Matching in §8.** The section opener said hits were counted to the first miss; the replays bill blocks
+  independently (§10). The opener now says so, and §10 gives the three first-miss figures instead of "a few points".
+- **Campaign4 (BR), what the plans are.** At 40 GB the heuristic's plan admits no new block (23,675 visible
+  blocks for 20,480 slots) and 97% of the visible blocks were seen once, so the plan is close to "first come,
+  never evict"; the prior's 120 GB plan admits 18,111 count-1 and count-2 blocks, a number that depends on how
+  many new blocks arrive later (hindsight on the count of arrivals). §8.1 states both, calls the experiment
+  admission to one tier rather than multi-tier moves, and limits "static leads recency" to the small tier. The
+  collector regenerates the plans, compares them with the ones that ran, and records the composition
+  (`campaign4_plans`).
+- **Campaign4 provenance.** `campaign4.sh` and `campaign4_runs.txt` had stayed on the server; they are now in
+  `scripts/serving_replay/campaigns/`. `harness_sha256` hashed the current `client.py`, which gained the static
+  policies before campaign4, so for campaigns 1-3 the recorded hash was not the client that ran; the artifact
+  now records the earlier hash (git 3779545) and a separate campaign4 set including the connector, the planner,
+  `run_one.sh`, the launcher and the run list.
+- **Median.** The collector's median is the upper nearest-rank value (201st of 400). The midpoint median gives
+  -19.4% for -19.5% at 40 GB and 18.0-20.9% per block for 18.4-20.8%. The definition is now stated in §7.2 and
+  in the collector; the numbers are unchanged.
+- **Adaptive lead.** 4.6 and 8.5 (introduction) and 12.2 (§8.2) come from different implementations; §8.2 now
+  says the 12.2 is our designs, whose frequency experts keep every count, against the one-cache rule.
+- **Leftovers and counts.** "four trace-local statistics", "a learned score from session context" and
+  "cascade-aware rules" referred to removed material; §10 said one trace and four store rules for two and
+  three-plus-one; Table 2's caption said three clairvoyant rows for four. The 1:80-1:250 device-class range,
+  which no check covered, is gone from §10.
+- **Documents.** README, REPRODUCIBILITY, paper/README, data/README and the Makefile still described the
+  previous paper (Roman section numbers, all-actions figures, "no policy replayed in a serving stack"); they
+  were brought in line, with a campaign4 reproduction row.
+
+Left to the author (reviewer-risk items, not errors): Convention 1 reverses no published KV-cache number; the
+write-path comparison is across two connectors; three abstract claims omit a condition the body states; the
+evidence for the prior's placement; one table for the move price and its thresholds; proof and notation gaps
+in §3; the AI-use statement names Opus 5 and 5.5 only, and this audit was run with Claude Fable 5.2.

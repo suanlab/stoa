@@ -9,7 +9,7 @@ Gen3), with a fresh server per run and one of three store rules sent with each r
 none, or a clairvoyant oracle that skips a request's store when it creates no block read again in the slice.
 A 120\,GB host tier is large enough that storing everything and the oracle reach the same host hit ratio on
 traceA; at 40\,GB storing everything crowds the tier. Before the runs we predicted that the oracle would lower
-median time to first token (TTFT) by at least the store time it removes when the store blocks, more so under
+median time to first token (TTFT; the upper median, the 201st of 400) by at least the store time it removes when the store blocks, more so under
 heavier load, and by under 5\% when it does not unless the tier's hits change. Cells were repeated up to five
 times in a shuffled order (\Cref{fig:contract}).
 

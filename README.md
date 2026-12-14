@@ -15,23 +15,35 @@ a store costs a request. The short version:
   blocks the same belief, zero. Broken by item order (dead blocks first), as earlier versions of this
   paper did, it reaches 20.4% and 15.3% of a hindsight oracle's advantage (tier-only actions); with dead
   blocks parked behind new ones, **77.8% and 76.2%**. Neither is an upper bound (an exhaustive check on
-  small workloads beats both). The earlier "84.4% / 87.6% is out of a split-time policy's reach" and the
-  "2.3–4.9x the split ceiling" ratio were this tie rule (notebook §AZ; `run_ceiling_ties.py`).
-- **Deadness, not ranking, is what placement has to get right.** Knowing which seen blocks are dead is worth
-  exactly as much as knowing every seen block's future; a parameter-free rule that parks seen-once blocks
-  behind new ones captures 39.2% / 43.3%, an estimated prior 47.0% / 51.7%, a better ranker of seen blocks
-  at most 8.2% / 7.4% (`run_evidence_ladder.py`, notebook §BA).
+  small workloads beats both), and the paper calls neither a ceiling. The earlier headline, that most of
+  the advantage is out of a split-time policy's reach, and every ratio against that "ceiling" were this
+  tie rule, retracted for a pooled fast tier (notebook §AZ; `run_ceiling_ties.py`). The swing needs a fast
+  tier that is large beside the live blocks: it holds across splits at the pooled sizes and nearly
+  vanishes at one GPU's worth of KV (`run_ties_by_capacity.py`).
+- **Deadness, not ranking, is what placement has to get right.** While the live blocks fit in the fastest
+  tier, knowing which seen blocks are dead is worth as much as knowing every seen block's future; a
+  parameter-free rule that parks seen-once blocks behind new ones captures 39.2% / 43.3% in a static bill
+  (nothing at one GPU's worth), and an estimated prior for new blocks 47.0% / 51.7%
+  (`run_evidence_ladder.py`, `run_hazard_prior.py`; notebook §BA, §AS).
+- **A published simulator's headline reverses under the engines' matching rule.** vLLM and SGLang stop
+  matching a request at its first miss. PrefixSim counts a cached block as a hit even behind a block that
+  missed; counted the way the engines match, its compute-aware policy goes from 10.4 points ahead of LRU
+  to 19.6 points behind (`run_prefixsim_audit.py`, §BK).
 - **Online, the price of a move decides.** A multi-tier LRU captures 84.5% / 87.7% when moves are free;
   timed on an A100 PCIe host a move costs 0.75–1.87x one read plus one write, and under five ways of
   billing a move none of the replayed policies that move blocks beats the static frequency heuristic while a
-  move takes link time a load needs, as on that host; with free moves LRU wins
-  (`run_reactive_cost.py`, `measure_tier_costs.py`, `run_migration_ledger.py`; §AV, §AX, §AY).
+  move takes link time a load needs, as on that host, unless a move to the remote tier, which was not
+  measured, costs less than about a quarter of a read plus a write; with free moves LRU wins
+  (`run_reactive_cost.py`, `measure_tier_costs.py`, `run_migration_ledger.py`; §AV, §AX, §AY). Inside
+  vLLM, whose asynchronous connector hides moves, a static host tier is still 19.5% faster than its
+  recency tier at 40 GB, through hits, and within 1.3% at 120 GB (`serving_replay/plan_static.py`,
+  `run_write_contract.py`; §BR).
 - **Reaction stays near plain rules.** Rules that forecast nothing reach 75–99% of Belady on toolagent and
-  40–94% on conversation; ARC, LeCaR and CACHEUS beat the best of them by at most 4.6 points, LRB stays
-  below ARC, and S3-FIFO, SIEVE and W-TinyLFU stay below the best plain rule everywhere
-  (`run_modern_baselines.py`, §BB).
+  40–94% on conversation; ARC, LeCaR and CACHEUS beat the best of them by at most 4.6 points when frequency
+  remembers evicted blocks (8.5 at the tightest tier when it does not); LRB, S3-FIFO, SIEVE and W-TinyLFU
+  do not beat it (`run_reactive_real.py`, `run_modern_baselines.py`, `run_prefixsim_audit.py`; §BB, §BL).
 - **The write path decides whether admission matters.** Replayed into vLLM on one RTX A6000, storing every
-  block raises median time to first token near saturation by 72% over storing none (five runs each) when the
+  block raises median time to first token near saturation by 72.4% over storing none when the
   connector blocks on the save (LMCache), and stays within run-to-run noise when the save is
   asynchronous (vLLM's offloading connector); where
   admission leaves host hits unchanged, a clairvoyant admission rule is 31.1% faster on the first path and
@@ -55,7 +67,7 @@ make verify                                # 333 tests (~3 min), then every pape
 ```
 
 To regenerate the central claims rather than check them, fetch the three Mooncake traces as
-`data/README.md` describes (about 9 MB), then `make data-check && make reproduce-fast` (about 2.5 h,
+`data/README.md` describes (about 9 MB), then `make data-check && make reproduce-fast` (about 2.5 h or less,
 CPU only; a clean clone reproduced every artifact byte for byte). `REPRODUCIBILITY.md` lists the other tiers.
 
 `check_paper_numbers.py` re-derives each headline quantity from `experiments/*.json` and greps the
@@ -71,7 +83,7 @@ claim to a command and an artifact.
 |---|---|
 | `src/stoa/` | the library: MDP interfaces, simulator, placement, cache policies, statistics |
 | `scripts/` | one script per experiment, each writing a named artifact |
-| `src/stoa/{rl,train,orchestrator,policy,llm}.py`, `src/stoa/eval/{benchmarks,budget,locomo,memqa,representation,retrieval}.py` | scaffolding for the §3–4 frame and the LLM results of the earlier PVLDB version; no number in this paper uses them |
+| `src/stoa/{rl,train,orchestrator,policy,llm}.py`, `src/stoa/eval/{benchmarks,budget,locomo,memqa,representation,retrieval}.py` | scaffolding for the MDP formulation and control-plane sketch that earlier versions carried (removed from the paper) and for the LLM results of the earlier PVLDB version; no number in this paper uses them |
 | `experiments/` | the artifacts every number in the paper is checked against |
 | `experiments/superseded/` | artifacts behind retracted claims, kept as record, read by nothing |
 | `paper/` | LaTeX source (official PVLDB template; the ICDE version is `main_icde.tex`, an earlier PVLDB version `main_pvldb.tex`) |
@@ -109,17 +121,20 @@ thing from this repository, take the habit of asking what a number's denominator
 ## Status
 
 - The LRB column is reported as a **band, not a point**: two defensible repairs of the same bug differ
-  by up to 2.1 points. What survives is the
-  ordering — LRB below ARC at all eight operating points under every repair.
-- The belief an admission point assigns an unseen block is set by hand (the previous period's mean or
-  median); learning it is open. Ranking rules against each other would also need an equal-exposure
-  evaluation (a rolling window or a fixed post-arrival horizon), which this artifact does not contain.
-- The timing axis of the formulation is not exercised at all; the representation axis only as an
-  underpowered pilot.
+  by up to 2.1 points. With seed 0 LRB is below ARC at all eight operating points under both repairs; over
+  ten seeds at the 2% tier one or two seeds reach ARC, so the claim the paper keeps is narrower: LRB does
+  not beat ARC (§8.2).
+- The estimated prior for new blocks fixes one pseudo-split and its count bins. It gains nothing on one of
+  Alibaba's four traces and on the synthetic control, so the direction the prefix gives has to be checked
+  per workload (§5.4, §10).
+- Every result uses tier-only actions: a KV block is moved, not re-encoded (§3). The earlier formulation's
+  representation and timing axes are not part of this paper.
 - Per-block costs were measured in vLLM 0.11 + LMCache 0.3.9 on one A100 host (a tier probe, notebook
-  §BE), and the results are rerun under them. Only store admission (vLLM) and write policies (SGLang) were replayed inside a serving
-  stack (one RTX A6000, one trace slice, mostly single runs, §BM); no policy that moves blocks was, and the remote RDMA
-  tier was not measured (its price is swept, §BJ).
+  §BE), and the results are rerun under them. Inside a serving stack, four store-admission rules and three
+  host-tier placements (recency, static, estimated prior) were replayed in vLLM and three write rules in
+  SGLang, on one RTX A6000 and two traces (§BM, §BR); the other placement and move results are an additive
+  per-block bill, not statements about latency under load. The remote RDMA tier was not measured (its
+  price is swept, §BJ).
 
 ## Licence
 

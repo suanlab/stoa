@@ -11,7 +11,7 @@ compulsory miss (its KV is computed, not read), and a miss on a cached page cost
 than a recomputation. Multi-tier buffer managers have long treated the movement between tiers as a
 device-priced policy decision~\cite{canim2010ssdbufferpool,zhou2021spitfire,wu2019anna}; Spitfire, for
 one, migrates lazily and with tunable probabilities, and may bypass a tier, because a move has a price.
-Most KV-cache studies do not price moves (below); the ski-rental and cascade-aware rules of
+Most KV-cache studies do not price moves (below); the ski-rental rules of
 \Cref{sec:online} are the simplest members of that lazy-migration family.
 
 \paragraph{Replacement and admission} LRU-K~\cite{oneil1993lruk} ranks pages by the time of their

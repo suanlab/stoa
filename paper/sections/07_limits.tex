@@ -5,15 +5,14 @@ rotational and it has no NVMe and no RDMA fabric, so the remote tier's cost is s
 and the online conclusion holds only if a remote move costs at least about a quarter of a read plus a write
 (\Cref{sec:online}). The bill is additive and per block: it has no overlap of moves with computation or
 idle link time, no queueing or batching, and no discard-and-recompute action. Inside a serving stack we replayed four store-admission rules and three host-tier placements in vLLM and
-three write rules in SGLang, on a second host and one trace (\Cref{sec:contract,sec:online}); the other
+three write rules in SGLang, on a second host and two traces (\Cref{sec:contract,sec:online}); the other
 placement and move results are not statements about latency under load. The replay counts tiers in block slots: at the 64\,MiB block we timed, the GPU tier's 18{,}279 slots
 would be a 1.1\,TiB pool, and applying one host's per-block price to a pool of that size assumes that
 transfers scale with blocks.
 The results use a declared per-tier latency table and are rerun under the measured one; its GPU:CPU
-latency ratio is 1:10 where five derived device classes give 1:80 to 1:250, except a deliberately flat one,
-a raw copy on our A100 host measures 1:58, and the serving stack, where a GPU-resident block still costs
-attention time, about 1:5. We did not rerun the ladder or the online replays under tables derived from other attention shapes and device
-classes, and 6 of the 15 such configurations reorder the hierarchy in a way our fixed capacities cannot express.
+latency ratio is 1:10 where a raw copy on our A100 host measures 1:58 and the serving stack about 1:5. We did not rerun the ladder or the online replays
+under tables derived from other attention shapes and device classes, and 6 of the 15 such configurations
+reorder the hierarchy in a way our fixed capacities cannot express.
 
 Every placement result is a single deterministic run with no confidence interval, though the split,
 trace length, evaluation window, tier capacities, cost weights, tie rule and billing are swept
@@ -28,5 +27,5 @@ exact aged counts, which favour it), and uniform block sizes remove one of LRB's
 statements about this workload rather than about these designs. The best plain rule they are compared
 with is chosen per operating point in hindsight; we did not test choosing it from the prefix. Our replays of
 these policies bill blocks independently; libCacheSim's implementations of them, counted to a request's first
-miss on our traces, move by at most a few points (\Cref{sec:reaction}), and on PrefixSim's own traces that
+miss on our traces, move by at most 0.3 points, CACHEUS by 2.5 and W-TinyLFU by 8.9 (\Cref{sec:reaction}), and on PrefixSim's own traces that
 matching costs ARC at most 1.0 point and S3-FIFO 5.1 at the tightest cache (artifact of \Cref{sec:matching}).

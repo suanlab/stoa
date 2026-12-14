@@ -4,7 +4,7 @@ A policy need not wait for a split: it can rank each block when it is created, a
 placed. The decision that matters is the same one: where a block with no history ranks against a block
 seen once. Every block in a static analysis gets a belief that reads nothing after its own creation;
 beliefs are placed in one capacity-constrained assignment. Ranking new blocks among themselves (by
-arrival order, by a learned score from session context, or at random) moves the result by at most 5.3
+arrival order or at random) moves the result by at most 5.3
 points; moving them ahead of or behind equal-count visible blocks moves it by 14--29 points. An \emph{estimated
 prior} replaces that tie rule: at a pseudo-split halfway through the prefix, blocks born after it are
 reused before the real split more than blocks already seen once (0.52 against 0.30 on conversation), so
