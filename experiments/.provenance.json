@@ -626,6 +626,6 @@
     "traces.py": "9b0d127bca5bc1db76d5818916c2b668f4fe9c10768b06acd77e9eef49999ccb"
   },
   "write_contract_a6000.json": {
-    "scripts/run_write_contract.py": "fec5a7ebb1fdef9d0de4adbde03baaf65ae0a20e97e345418d606863f66415f1"
+    "scripts/run_write_contract.py": "67e3e95e4f11da9e82d85fc77e20466e800aedd8a40c9631778e9e34ec74eab4"
   }
 }
