@@ -545,14 +545,12 @@ if _tc and _el and _ct:
     _sw = [r["tie_rule_swing"] for r in _R]
     # the abstract's capacity conditions: one eight-GPU node (scale 0.4) and one GPU (the smallest scale)
     _node = {r["trace"]: r["captured_pct"] for r in _R if r["scale"] == 0.4}
-    claim("abstract: one node, both traces",
-          f"({_node['conversation']['dead-first']:.1f}\\% and {_node['toolagent']['dead-first']:.1f}\\%, and "
-          f"{_node['conversation']['dead-last']:.1f}\\% and {_node['toolagent']['dead-last']:.1f}\\%, at one node)",
-          "", "ties_by_capacity")
+    # the abstract says the two readings nearly meet at one GPU's worth; at one node the swing is still large
+    assert all(_node[t]["dead-last"] - _node[t]["dead-first"] > 45 for t in PROD)
     # "two to three eight-GPU nodes": the pooled tier over the one-node tier
     _nodes = [_base[t]["gpu_slots"] / r["gpu_slots"] for t in PROD for r in _R if r["scale"] == 0.4 and r["trace"] == t]
     assert all(2 < x < 3 for x in _nodes), _nodes
-    claim("pooled tier in nodes", "pooled over two to three eight-GPU nodes", [round(x, 2) for x in _nodes],
+    claim("pooled tier in nodes", "a fast tier of two to three eight-GPU nodes", [round(x, 2) for x in _nodes],
           "ties_by_capacity")
     assert all(r["captured_pct"]["seen-once-last"] == 0 for r in _R if r["scale"] == min(_tc["config"]["scales"])), \
         "abstract and intro: the seen-once rule recovers nothing at one GPU's worth"

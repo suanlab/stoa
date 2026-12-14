@@ -1,5 +1,5 @@
 {
-  "pdf": "ab319373a254a4f0301983ce26d54a714036797496e3a90b1b1cf5973e146680",
+  "pdf": "17a44dfb36cb34d6e99da6e2b6c3f31e29fff0fd6a6b5bc35cacdcb5cbe194d4",
   "sources": {
     "../docs/references.bib": "f92dcff9ce562ad771628e905deb0a33497b4980d0ba60dfef8357e276074176",
     "ACM-Reference-Format.bst": "0590db3b8d255a3af91982ab710f3ace5fcaa52434020c9af8a4f141b00b68f3",
@@ -19,7 +19,7 @@
     "figs/fig_sequential.pdf": "271b849d4e46ea2911eecba5ad5713610b959f5264e359ce5b66ed861397648c",
     "figs/fig_tier_ablation.pdf": "0f65332c927650cbf531f1d522dcdea453e8b70007d75341f61d29fcf0d18ae7",
     "figs/fig_ties.pdf": "6d2fed2e9393a6e810e23526c53e597acc9010a9f6d69d76654ff1396168ee45",
-    "main.tex": "3f4d0836039ec089cc7737731b76bed9de05c95bed5929ce26a224c856282e9e",
+    "main.tex": "ad7535e5c01adbab915bd7cb1158d80cdadef6886a2cd538917ec1d9dcba7d76",
     "pvldb.sty": "52ad3948f3231b31d2ac90f470c1759e7f96add7b577ec4e267dfbdc87fc4eb2",
     "sections/01_introduction.tex": "d71ffb008226bc5a7b875908d78fe9e80b4f97518c95f77e26f3a8f1e8a219d1",
     "sections/02_background.tex": "575f37710418d96502417b48adfa526437b8c82919b04827c007b5637778c792",
