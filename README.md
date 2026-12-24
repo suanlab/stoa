@@ -103,7 +103,7 @@ The cost is that our GBDT is not `HistGradientBoostingRegressor`, and we say so 
 
 ## Read this before trusting a number
 
-The paper's §9 catalogues **thirty-two measurement defects whose only symptom was a plausible number**;
+The paper's §9 summarizes **thirty-two measurement defects whose only symptom was a plausible number**;
 `docs/claims_dependency.md` records each one, with its fix and the guard that now catches it. The paper
 counts **four retracted claims**: three in its "Retracted claims" row and the split-time "ceiling" (§AZ).
 Two earlier retractions predate the paper's framing and are counted only here. Two of the retractions
@@ -126,7 +126,7 @@ thing from this repository, take the habit of asking what a number's denominator
   not beat ARC (§8.2).
 - The estimated prior for new blocks fixes one pseudo-split and its count bins. It gains nothing on one of
   Alibaba's four traces and on the synthetic control, so the direction the prefix gives has to be checked
-  per workload (§5.4, §10).
+  per workload (§7.4, §10).
 - Every result uses tier-only actions: a KV block is moved, not re-encoded (§3). The earlier formulation's
   representation and timing axes are not part of this paper.
 - Per-block costs were measured in vLLM 0.11 + LMCache 0.3.9 on one A100 host (a tier probe, notebook

@@ -3568,3 +3568,43 @@ in §3; the AI-use statement names Opus 5 and 5.5 only, and this audit was run w
 - **AI-use statement.** "Fable 5.2" added to the model list; the rest is the author's text, unchanged.
 - **Not done.** Blocking was not toggled within one connector (needs GPU runs); the derivation of 0.77 in §7.1
   and a single table of thresholds were left.
+
+## BV. A cold reviewer simulation, and the paper reordered around what it found (2026-12-24)
+
+Five fresh reviewer agents (systems, foundations, subtopic expert, adjacent skeptic, reproducibility), none
+shown an earlier review, read commit 065551e: five Weak Rejects, no fatal point, every one saying a revision
+could raise the rating (`review_sim/vldb_20261224/`, outside the repository). Two rounds that had drawn two Weak
+Accepts were a revision round and a round with different prompts; the framing objection below was raised by
+every reviewer in every round.
+
+**What was wrong and is fixed (verified against the artifact before changing anything).**
+- The serving host's conditions were in the artifact and not in the paper: its other GPU ran other jobs; 31 of
+  the 165 kept runs lost one to three requests; eight runs died at start-up. Section 4 says so, and the checker
+  asserts the counts. The campaign4 sentence of Section 8.1 states the quiet-host start and the discarded
+  first attempt.
+- A checker false pass: the "hand-written table headroom" check searched for `92\%`, a number the paper no
+  longer cites, and matched inside "275--892\%". The check is removed, and `claim()` no longer lets a needle
+  that starts or ends in a digit match inside a longer number. Nothing else failed under the stricter match.
+  This is the same family as defect 10 and the page guard: a check that passes by matching something else.
+- Section 6 said the patched count agrees with the simulator's hole record to 1e-6; the script asserts 1e-5,
+  on freeinference at 16k blocks. Text and REPRODUCIBILITY corrected.
+- Means beside the two headline medians: 72.4% is 49.5% by the mean (and -2.8% is -4.1%), 31.1% is 20.9%.
+- vLLM, SGLang, libCacheSim and Belady are cited.
+
+**Reordering (the author's decision, 2026-12-24).** The conventions are now numbered matching rule (1), write
+path (2), tie rule (3), and Sections 5, 6, 7 follow that order; Figure 1's panels, Section 3's paragraphs,
+the introduction, contribution C1, the lessons and the conclusion were reordered with them. The tie rule is
+presented as a pitfall of split-time references: by Proposition 2 the dead-first order is dominated, it was
+our own harness's order, and no surveyed KV-cache study uses such a reference. The abstract leads with the
+matching rule and names the two connectors of the write-path comparison.
+
+**Cut.** Section 8.2 lost its two tables (adaptive designs against the best plain rule; the LRB band) and is
+one paragraph that keeps the bounds, the libCacheSim disagreement, the two failed registrations and the LRB
+caveat; the defect table of Section 9 is a paragraph by mechanism. Twenty-eight checker assertions about the
+removed tables are skipped by name and printed as `[gone]`; the artifacts and the code that derives the rows
+are unchanged. C2 no longer claims that one-hit-wonder designs do not beat the best plain rule. The body now
+ends on page 11.
+
+**Not done.** Toggling blocking within one connector and a load sweep (GPU); first-miss matching applied to
+the paper's own Section 8 replays; a sweep of the count-1 tie inside the heuristic; a create-on-GPU anchor and
+a discard-and-recompute action. The title is unchanged.

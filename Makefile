@@ -66,7 +66,7 @@ reproduce-fast: data-check
 	$(PY) scripts/run_capacity_ladder.py --out experiments/capacity_ladder_fixed.json
 	$(PY) scripts/run_calibration_sensitivity.py
 	$(PY) scripts/run_tier_only.py
-	# The estimated prior for new blocks (section 5.4; notebook AS), and its rescaled variant (section 10).
+	# The estimated prior for new blocks (section 7.4; notebook AS), and its rescaled variant (section 10).
 	$(PY) scripts/run_hazard_prior.py
 	$(PY) scripts/run_hazard_prior.py --tier-only
 	$(PY) scripts/run_hazard_prior.py --rescale-cstar
@@ -141,7 +141,7 @@ reproduce-external:
 	$(PY) scripts/run_age_rules.py --bailian
 	$(PY) scripts/check_paper_numbers.py
 
-# The tie rule in a published evaluator outside KV caching (section 5.2, notebook BP): clones Cori's simulator
+# The tie rule in a published evaluator outside KV caching (section 7.2, notebook BP): clones Cori's simulator
 # at a pinned commit and reruns it unmodified under eight tie orders. Needs a Python 2.7 with numpy.
 CORI_DIR ?= /tmp/stoa-cori
 PY27 ?= python2.7
@@ -150,7 +150,7 @@ reproduce-cori:
 	$(PY) scripts/run_cori_tie_audit.py run $(CORI_DIR) --python $(PY27) --jobs 48
 	$(PY) scripts/run_cori_tie_audit.py collect $(CORI_DIR)
 
-# A third-party simulator on its own public traces (section 6, notebook BK): builds PrefixSim at a pinned
+# A third-party simulator on its own public traces (section 5, notebook BK): builds PrefixSim at a pinned
 # commit with one scoring patch, downloads its two traces at a pinned revision (~0.3 GB, SHA-256 checked),
 # and runs ~3 h on 8 jobs. Needs CMake, Ninja, pkg-config, glib, zstd, xxhash (see the script's docstring).
 # Its last step replays the Mooncake traces through libCacheSim's policies (section 8.2, notebook BL).

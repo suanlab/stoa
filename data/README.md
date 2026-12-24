@@ -87,7 +87,7 @@ the current paper (kept for the notebook): `run_sampling_study.py` (a **negative
 a spread an order of magnitude wider than any effect) and `run_reactive_kvct.py` (the eviction-signal
 inversion). `make reproduce-full` runs all three; `make verify` and `make reproduce-fast` run without it.
 
-## PrefixSim's production traces (optional: §6, the matching-rule audit)
+## PrefixSim's production traces (optional: §5, the matching-rule audit)
 
 Two traces released with "When Fancy Eviction Fails" (Liu, Yu, Yang 2026): `freeinference` and `chutes`, in
 PrefixSim's lcp format, from the Hugging Face dataset `harvardMadsys/2026_prefixcache` at revision
@@ -95,7 +95,7 @@ PrefixSim's lcp format, from the Hugging Face dataset `harvardMadsys/2026_prefix
 setup DIR` downloads them into `DIR` and checks their SHA-256 against the values pinned in the script
 (`make reproduce-prefixsim`).
 
-## Alibaba Qwen Bailian KV traces (optional: the external replication of §5.3–§5.5, and the source of the serving replays of §7.2 and §8.1)
+## Alibaba Qwen Bailian KV traces (optional: the external replication of §7.3–§7.5, and the source of the serving replays of §6.2 and §8.1)
 
 Four anonymized two-hour traces from `github.com/alibaba-edu/qwen-bailian-usagetraces-anon`
 (Wang et al., "KVCache Cache in the Wild", USENIX ATC'25), 16-token blocks, Apache-2.0. Not
@@ -103,7 +103,7 @@ redistributed here. `python3 scripts/run_bailian.py --birthx` downloads them int
 to the Mooncake schema the loader checks, and writes `experiments/bailian_*_birthx.json`; see notebook §AT.
 `make reproduce-external` runs it and the replications that read the converted traces (the estimated prior,
 the evidence ladder, the independent-reference test and the age rules).
-The serving replays (§7.2 and §8.1, notebook §BM and §BR) turn a slice of `bailian_qwen_traceA_blksz_16.jsonl` into
+The serving replays (§6.2 and §8.1, notebook §BM and §BR) turn a slice of `bailian_qwen_traceA_blksz_16.jsonl` into
 token-id prompts with `scripts/serving_replay/make_workload.py`, and `scripts/serving_replay/plan_static.py`
 derives the static host-tier plans of §8.1 from the same slice; the workloads are derived data and are
 not committed either, but their SHA-256 digests are in `experiments/write_contract_a6000.json`.

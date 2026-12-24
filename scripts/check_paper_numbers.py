@@ -84,6 +84,14 @@ def load(name):
 _ASSERTED: list[str] = []
 
 
+# Claims about the per-tier tables of the reaction section (adaptive and LRB), which the paper no longer prints
+# (notebook BV): the artifacts and the code that derives the rows stay, the assertion that the paper prints them
+# is skipped by name, loudly, so that it cannot pass by matching something else.
+RETIRED = (r"envelope \(", r"table row$", r"^ARC ghost-hit", r"^reaction: whole-trace singletons", r"^censored share",
+           r"^repaired LRB sweep", r"LRB band$", r"^widest disagreement between the two repairs", r"^LRB seed spread",
+           r"^LRB smallest margin")
+
+
 def claim(label: str, needle: str, derived, source: str) -> None:
     """Assert `needle` appears in the LaTeX source, and report what the artifact says.
 
@@ -91,6 +99,9 @@ def claim(label: str, needle: str, derived, source: str) -> None:
     diagnosable rather than just red.
     """
     global checked
+    if any(re.search(p, label) for p in RETIRED):
+        print(f"  [gone] {label:<52} not printed since the per-tier tables left the paper (notebook BV)")
+        return
     checked += 1
     _ASSERTED.append(str(needle))
     _n = re.sub(r"\s+", " ", needle)

@@ -2,7 +2,7 @@
 \label{sec:defs}
 An evaluation fixes, often silently, when a policy decides, what it may know, what it is billed for and what
 it is compared with. This section states our frame and defines the three conventions of
-\Cref{fig:conventions}; \Cref{sec:evidence,sec:matching,sec:writepath} measure them.
+\Cref{fig:conventions}; \Cref{sec:matching,sec:writepath,sec:evidence} measure them.
 
 \paragraph{Trace, blocks, tiers} A trace is a time-ordered sequence of requests, each naming the KV
 blocks it reads; a repeated block id is a genuine reuse because ids are content hashes of the token
@@ -52,13 +52,7 @@ exchanging it for a new block across a tier boundary changes $C$ by $-\lambda_L(
 the order between them is no tie for it; among new blocks it is, and moves the result by at most 5.3 points
 (\Cref{sec:arrival}). Neither reference bounds the causal policies (\Cref{sec:ties}).
 
-\paragraph{Convention 1: blocks without evidence} A reference that knows the visible blocks' futures gives two
-kinds of block the same belief, zero: a \emph{new} block, which no policy has seen, and a \emph{dead} visible
-block, which has a history but will not be read again (\Cref{fig:conventions}a). A policy cannot tell a dead
-block from a live one; the reference can. Their order is a tie rule, usually item order; we vary it
-(\Cref{sec:evidence}).
-
-\paragraph{Convention 2: which hits count} Blocks are billed independently, although an engine reuses a block
+\paragraph{Convention 1: which hits count} Blocks are billed independently, although an engine reuses a block
 only behind its whole prefix: vLLM and SGLang stop matching a request at its first miss, so a cached block
 behind a missed one serves nothing. On our traces a block's id fixes its predecessor, without exception
 among 288{,}500 and 409{,}616 block positions, so every access to a block is an access to its prefix and a
@@ -68,9 +62,15 @@ prefix order, LRU and Belady nonetheless show no hit whose prefix missed at any 
 traces rather than of recency; an independent implementation checks the adaptive ones (\Cref{sec:reaction}). A simulator that counts every
 resident block as a hit can report what no engine serves (\Cref{sec:matching}).
 
-\paragraph{Convention 3: what a store costs} Our bill is additive: every read and every move adds its price,
+\paragraph{Convention 2: what a store costs} Our bill is additive: every read and every move adds its price,
 with no overlap, queueing or batching. In a serving stack, what a store costs a request depends on the
 connector's write path (\Cref{fig:conventions}c), and under load it is not a constant (\Cref{sec:writepath}).
+
+\paragraph{Convention 3: blocks without evidence} A reference that knows the visible blocks' futures gives two
+kinds of block the same belief, zero: a \emph{new} block, which no policy has seen, and a \emph{dead} visible
+block, which has a history but will not be read again (\Cref{fig:conventions}a). A policy cannot tell a dead
+block from a live one; the reference can. A sort by belief alone orders them by a tie rule, usually item order, which puts the dead
+blocks first: a dominated choice (Proposition~2) that our own harness made. We vary it (\Cref{sec:evidence}).
 
 \begin{algorithm}[t]
 \footnotesize
@@ -80,7 +80,7 @@ billable accesses at or after it.}
 \begin{algorithmic}[1]
 \State \Call{Greedy}{$\beta,\rho$}: sort blocks by $\beta$ descending, ties in order $\rho$; fill tiers fastest first
 \State heuristic $=$ \Call{Greedy}{$k$, item order}; oracle $=$ \Call{Greedy}{$n$, any} \Comment{Prop.~1}
-\State reference $=$ \Call{Greedy}{$n\cdot[k{>}0]$, dead visible blocks before \emph{or} after new} \Comment{Conv.~1}
+\State reference $=$ \Call{Greedy}{$n\cdot[k{>}0]$, dead visible blocks before \emph{or} after new} \Comment{Conv.~3}
 \State seen-once rule: heuristic with $k{=}1$ behind new; estimated prior: new between $k{=}2$ and $k{=}3$
 \Statex \emph{Online replay, ledger $M$, moves priced at $\alpha$ times $M$'s price:}
 \State start from the heuristic's placement of the visible blocks; cost $\gets 0$

@@ -1,5 +1,5 @@
 {
-  "pdf": "a87d91b0fa2c20be6b4fa5aa4cac3cfedc90b2967c77b05df9f97e637548db2b",
+  "pdf": "bb20c45060b48cf154a946b2ccb22a68519ac61f3d43d4cc8af5695cfe695635",
   "sources": {
     "../docs/references.bib": "eda2241b2de2d5b928c5b69e4b6cf23a21f55f2b8cad4f50ffe8d886b5c16c22",
     "ACM-Reference-Format.bst": "0590db3b8d255a3af91982ab710f3ace5fcaa52434020c9af8a4f141b00b68f3",
@@ -8,7 +8,7 @@
     "figs/fig_budget_frontier.pdf": "79b9eaceeddc60ca48baaac04a5988f39cf849ad0f80ab4060116671f2b76683",
     "figs/fig_capacity_ladder.pdf": "d7fefb6279c90373e0753aeb96bf38620c4ef21c760afb3256dfd95634230789",
     "figs/fig_contract.pdf": "ad98e2f704aaea494a2ce46ea2c4e7dc78d72aa55eafd7bf228f74f75490a060",
-    "figs/fig_conventions.pdf": "f764054a80d90480beeab7bc39d7569fff4c67c3f30e3b0ffefe3d74ec2cd16d",
+    "figs/fig_conventions.pdf": "c5eb11708e0d44d9c62ed69dfd2164e8eaa764c25604bb023d45d0ab4623b0ad",
     "figs/fig_learnability.pdf": "e956e94816b39e1497686284173c8642ce9abe6aed18fefe5d70e7d5a78ceee3",
     "figs/fig_locomo.pdf": "7f4659bf8527e1f461a9005b58e69e47f87ff9ebbcdeb323a8d2bedd53b19b0d",
     "figs/fig_locomo_baselines.pdf": "fc3d4efc5baecf122467b5f8513d8490d1cde60cfc1a7f0cbd0bc20a1518bf75",
@@ -19,22 +19,22 @@
     "figs/fig_sequential.pdf": "271b849d4e46ea2911eecba5ad5713610b959f5264e359ce5b66ed861397648c",
     "figs/fig_tier_ablation.pdf": "0f65332c927650cbf531f1d522dcdea453e8b70007d75341f61d29fcf0d18ae7",
     "figs/fig_ties.pdf": "6d2fed2e9393a6e810e23526c53e597acc9010a9f6d69d76654ff1396168ee45",
-    "main.tex": "7842b748b89c693d6cb6f96a1f9f667a0329dfc8517c0f1d84d560186381e994",
+    "main.tex": "ac1ca4727e35c5d48368cd64cefec9b9aa60f6e8b11553266db931c65700f5db",
     "pvldb.sty": "52ad3948f3231b31d2ac90f470c1759e7f96add7b577ec4e267dfbdc87fc4eb2",
-    "sections/01_introduction.tex": "5cd4ea6d06295fbb055a34fce48735f81ada9d3ce84feac0fde7531c315d75d8",
+    "sections/01_introduction.tex": "5994785cb96e0567573a5073f431c3a3f2770564330ddb7bbd8d07f1a4e2b4b5",
     "sections/02_background.tex": "575f37710418d96502417b48adfa526437b8c82919b04827c007b5637778c792",
-    "sections/03_definitions.tex": "452f5131f1d73af4009f03388b8a60d664657280852c11afbcd66ec98633e07e",
+    "sections/03_definitions.tex": "00d1314d4a9d541f73a52128941dba3157382e097e12f6893c630308c6164dbe",
     "sections/04_workloads.tex": "7f828dec16b9dde4c44b4f5a148c6e7f3414ee0459cab97d2715c269d53dc902",
-    "sections/05a_evidence.tex": "fe2e449d819a31ae9133b4a23bdb1142617ebc6a7e581fde44127e2f91d2daaf",
+    "sections/05a_evidence.tex": "6844df7411dce332a47df665c4a428914b57d39c1cd25a5aa22d697dad1dfc2c",
     "sections/05b1_arrival.tex": "3d6695b1237520cd60373ed80caef66bfae0d3c117ad884b8b1f1f29608bdea7",
     "sections/05b2_online.tex": "8edb5abddb0d801a610eb0512f3bbf312802af1c115f5b7ce4fab24c391e0dc7",
-    "sections/05c_reaction.tex": "1b8c0a6f1ec5d3b1b5b0a028301e8c98aefd8a178132c3d3e84631a1fb525b7e",
-    "sections/05f_serving.tex": "794a312fa24210bf78b4310059b67df91e7a50673610acadfc5cf907620f7ec1",
+    "sections/05c_reaction.tex": "177efb6b6ee4de619573bf5c99d7a9fd2de856c4a69ea408f75461018f7974d2",
+    "sections/05f_serving.tex": "84cbf659759edfd69f59cb2a21f257447e023de956057679021bec5cc03d7c4a",
     "sections/05g_why.tex": "abc42989c053a2fd1ff7a2d935951593a7bcf21959619432ae032d3a0b91088f",
-    "sections/05h_matching.tex": "eff1eff49f85b92bd0d8830359959a2fa1dcc7ad396e750e15cf9b94275604c9",
+    "sections/05h_matching.tex": "c9136c6897f79dc6f33d514b8cc7e07c95a9ca58a9d062a6db88b81f8a62bb51",
     "sections/05i_contract.tex": "2ef4630ff402a0bd36089b064f8447a9351b711e44b031d0d8a45ff67b012027",
-    "sections/06_lessons.tex": "2f92f8be9cc520dfc51295687bb66529abb5ba5b7a4110dc414e5b58071a6878",
+    "sections/06_lessons.tex": "de1fc44a5dfb68597e64199af68776bc7c35659713c97a489f82285947612c71",
     "sections/07_limits.tex": "ca41d484e92017b86ce52685a402353e30f5c17e67254cda8fc0e369ed09cdd0",
-    "sections/08_conclusion.tex": "1e840c0307dbfe37c7a4932f5ded45313ecda3538ab7a499bcc7ef0380b8642e"
+    "sections/08_conclusion.tex": "3c87ee3a0677144d2a0a319215c79a8dba52e2f222ff06c5b1d2b13561e152a9"
   }
 }

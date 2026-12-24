@@ -466,7 +466,7 @@ def fig_conventions():
     an illustration, not a result."""
     from matplotlib.patches import Rectangle
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 1.85), gridspec_kw={"width_ratios": [1.2, 1.0, 1.05]})
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 1.85), gridspec_kw={"width_ratios": [1.0, 1.05, 1.2]})
     for ax in axes:
         ax.set_xlim(0, 10); ax.set_ylim(0, 6.2); ax.axis("off")
     live, dead, new, hole = OI["green"], "#BBBBBB", OI["blue"], "#FFFFFF"
@@ -477,9 +477,9 @@ def fig_conventions():
         if txt:
             ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=fs, color=tc)
 
-    # (a) tie rule: the order a reference places blocks in; the fast tier takes the first six
-    ax = axes[0]
-    ax.text(0, 5.75, "(a) Tie rule: which zero-belief block first", fontsize=T, weight="bold")
+    # (c) tie rule: the order a reference places blocks in; the fast tier takes the first six
+    ax = axes[2]
+    ax.text(0, 5.75, "(c) Tie rule: which zero-belief block first", fontsize=T, weight="bold")
     x0, w = 2.3, 0.52
     for r, (lab, seq, note) in enumerate((("dead first", [live] * 2 + [dead] * 7 + [new] * 4, "fast tier holds dead blocks"),
                                           ("dead last", [live] * 2 + [new] * 4 + [dead] * 7, "fast tier holds new blocks"))):
@@ -495,9 +495,9 @@ def fig_conventions():
         cell(ax, x, 0.25, c, 0.4, 0.4)
         ax.text(x + 0.5, 0.45, lab, fontsize=S, va="center")
 
-    # (b) which hits count: one request's blocks, cached or not
-    ax = axes[1]
-    ax.text(0, 5.75, "(b) Matching rule: which hits count", fontsize=T, weight="bold")
+    # (a) which hits count: one request's blocks, cached or not
+    ax = axes[0]
+    ax.text(0, 5.75, "(a) Matching rule: which hits count", fontsize=T, weight="bold")
     res = [True, False, True, True, True, False]
     x0, w = 3.4, 0.68
     for lab, sub, y in (("cached?", None, 4.0), ("engine", "to 1st miss", 2.45), ("simulator", "all cached", 0.9)):
@@ -511,9 +511,9 @@ def fig_conventions():
     ax.text(x0 + 0.76 * 6 + 0.05, 2.75, "1 hit", fontsize=L, va="center")
     ax.text(x0 + 0.76 * 6 + 0.05, 1.2, "4 hits", fontsize=L, va="center")
 
-    # (c) what a store costs: a request's steps and the save of its new blocks
-    ax = axes[2]
-    ax.text(0, 5.75, "(c) Write path: what a store costs", fontsize=T, weight="bold")
+    # (b) what a store costs: a request's steps and the save of its new blocks
+    ax = axes[1]
+    ax.text(0, 5.75, "(b) Write path: what a store costs", fontsize=T, weight="bold")
     for r, (lab, blocking) in enumerate((("blocking", True), ("asynchronous", False))):
         y = 3.75 - 2.2 * r
         ax.text(0, y + 0.3, lab, fontsize=L, va="center")

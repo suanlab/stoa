@@ -6,38 +6,22 @@ instead of recomputing it~\cite{qin2024mooncake,gao2024cachedattention,F5_liu202
 Which tier holds which block is a buffer-management decision~\cite{pan2025dbperspective}, and like every
 such decision it is evaluated by replaying a trace: let a policy observe part of it, place blocks, and bill
 the rest against a hindsight reference. On production KV traces, choices such an evaluation leaves unstated
-decide what it reports. We measure three such
-conventions (\Cref{fig:conventions}), and each reverses a conclusion (one of them our own earlier headline): the tie rule for blocks without evidence, the rule that decides
-which cached blocks count as hits, and the write path that decides what a store costs a request.
+decide what it reports. We measure three (\Cref{fig:conventions}): the rule that decides which cached blocks
+count as hits, the write path that decides what a store costs a request, and the tie rule that orders blocks
+without evidence in a clairvoyant reference. The first reverses a published simulator's headline, the second
+decides whether store admission matters at all, and the third reversed our own earlier headline.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{fig_conventions.pdf}
-  \caption{The three conventions this paper measures. (a) A reference that knows the seen blocks' futures
+  \caption{The three conventions this paper measures. (a) An engine stops matching a request at its first
+  missing block; a simulator that counts every cached block reports hits no engine serves
+  (\Cref{sec:matching}). (b) A blocking connector makes the next step wait for each save; an asynchronous one
+  runs saves on another stream (\Cref{sec:writepath}). (c) A reference that knows the seen blocks' futures
   gives dead seen blocks and new blocks the same belief, zero; their order decides what fills the fast tier
-  (\Cref{sec:evidence}). (b) An engine stops matching a request at its first missing block; a simulator that
-  counts every cached block reports hits no engine serves (\Cref{sec:matching}). (c) A blocking connector makes
-  the next step wait for each save; an asynchronous one runs saves on another stream (\Cref{sec:writepath}).}
+  (\Cref{sec:evidence}).}
   \label{fig:conventions}
 \end{figure*}
-
-\paragraph{The tie rule} Most blocks an evaluation shows a policy are already dead. On two production Mooncake
-traces, \textbf{92.8\% and 95.0\%} of the blocks seen before the split, the request halfway through the trace,
-are never read again. A clairvoyant reference gives these dead blocks and the blocks not yet created the same
-belief, zero, and orders them by a tie rule, the case LRU-K left to a ``subsidiary policy''~\cite{oneil1993lruk}.
-With the dead blocks first, as item order puts them, the reference reaches \textbf{20.4\% and 15.3\%} of a
-hindsight oracle's advantage (tier-only actions), which suggests that a split-time policy can reach little of it;
-with them last, which costs them nothing, the same reference reaches \textbf{77.8\% and 76.2\%}
-(\Cref{sec:ties}). These figures are for a fast tier of two to three eight-GPU nodes; the swing holds across splits while the tier is
-large beside the live blocks, and nearly vanishes at one GPU's worth of KV.
-
-What the oracle knows can be taken apart. While the live blocks fit in the fastest tier, knowing \emph{which}
-seen blocks are dead is worth as much as knowing every seen block's future (\Cref{sec:ladder}). The prefix
-approximates deadness: a block seen once is dead with probability 0.95 and 0.97, and a rule that parks
-seen-once blocks behind new ones, with no parameters, captures 39.2\% and 43.3\% of the advantage in a static
-bill (nothing at one GPU's worth), and an estimated prior for new blocks 47.0\% and 51.7\% (\Cref{sec:arrival}). Counts mislead because KV
-reuse is bounded by sessions~\cite{liu2026fancyeviction}: estimators that assume independent references
-overpredict a seen block's reuse 3.7 to 8.4 times (\Cref{sec:why}).
 
 \paragraph{The matching rule} An engine reuses a block only behind its whole prefix: vLLM~\cite{kwon2023pagedattention} and SGLang~\cite{zheng2024sglang} stop
 matching a request at its first miss. The open simulator of a recent eviction study counts a cached block as a
@@ -53,6 +37,28 @@ admission rule is 31.1\% faster on the first path and within 0.3\% on the second
 documented to store a block on its second access stores every request that decodes a second token, and storing
 at a request's completion rather than at its prefill lowers mean latency by 8.8\% at the heavier load with the same hits (\Cref{sec:contract}).
 
+\paragraph{The tie rule} The third is a pitfall of offline references, which we found in our own harness. Most
+blocks an evaluation shows a policy are already dead. On two production Mooncake
+traces, \textbf{92.8\% and 95.0\%} of the blocks seen before the split, the request halfway through the trace,
+are never read again. A clairvoyant split-time reference gives these dead blocks and the blocks not yet created the same
+belief, zero, and orders them by a tie rule, the case LRU-K left to a ``subsidiary policy''~\cite{oneil1993lruk}.
+With the dead blocks first, as item order puts them, the reference reaches \textbf{20.4\% and 15.3\%} of a
+hindsight oracle's advantage (tier-only actions), which suggests that a split-time policy can reach little of it;
+with them last, which costs them nothing, the same reference reaches \textbf{77.8\% and 76.2\%}
+(\Cref{sec:ties}). Putting them first is never better (Proposition~2), so the low reading is an artifact of the order, and it was
+our earlier headline. None of the online KV-cache studies we read uses a split-time reference
+(\Cref{tab:protocols}); in a published page scheduler's simulator the order among tied pages moves the best
+result by twice its margin. These figures are for a fast tier of two to three eight-GPU nodes; the swing holds across splits while the tier is
+large beside the live blocks, and nearly vanishes at one GPU's worth of KV.
+
+What the oracle knows can be taken apart. While the live blocks fit in the fastest tier, knowing \emph{which}
+seen blocks are dead is worth as much as knowing every seen block's future (\Cref{sec:ladder}). The prefix
+approximates deadness: a block seen once is dead with probability 0.95 and 0.97, and a rule that parks
+seen-once blocks behind new ones, with no parameters, captures 39.2\% and 43.3\% of the advantage in a static
+bill (nothing at one GPU's worth), and an estimated prior for new blocks 47.0\% and 51.7\% (\Cref{sec:arrival}). Counts mislead because KV
+reuse is bounded by sessions~\cite{liu2026fancyeviction}: estimators that assume independent references
+overpredict a seen block's reuse 3.7 to 8.4 times (\Cref{sec:why}).
+
 \paragraph{With the three fixed} Replayed online, plain recency does better than any arrival-time policy when
 moving a block is free: a multi-tier LRU captures 84.5\% and 87.7\% (\Cref{sec:online}). On one A100 host a move
 between GPU and host memory costs 0.75--1.87 times one read plus one write, at least 2.5 times the price at
@@ -66,23 +72,22 @@ do not beat it (\Cref{sec:reaction}).
 
 \paragraph{Contributions}
 \begin{itemize}
-  \item \textbf{(C1) Three conventions that reverse conclusions}, defined with the rest of an evaluation's
-  frame (\Cref{sec:defs}) and measured: the tie rule for blocks without evidence moves a clairvoyant reference
-  by 48--63 points with a pooled fast tier (\Cref{sec:evidence}); the matching rule serving engines implement
-  reverses a published simulator's headline (\Cref{sec:matching}); and inside a serving stack, whether store
+  \item \textbf{(C1) Three conventions that decide conclusions}, defined with the rest of an evaluation's
+  frame (\Cref{sec:defs}) and measured: the matching rule serving engines implement
+  reverses a published simulator's headline (\Cref{sec:matching}); inside a serving stack, whether store
   admission changes latency differs between a blocking and an asynchronous connector, as the additive price cannot
-  (\Cref{sec:writepath}). The tie rule decides split-time references, which none of the online KV-cache
-  studies we read uses (\Cref{tab:protocols}).
+  (\Cref{sec:writepath}); and the tie rule for blocks without evidence moves a clairvoyant reference
+  by 48--63 points with a pooled fast tier (\Cref{sec:evidence}), a pitfall of split-time references, which none
+  of the online KV-cache studies we read uses (\Cref{tab:protocols}).
   \item \textbf{(C2) Findings with the conventions fixed}, replicated on Alibaba's traces where the data allow:
   while the live blocks fit in the fast tier, deadness, not ranking, is what placement has to get right, and a
   parameter-free prefix rule recovers about half of what knowing it is worth; at the move prices we measured,
   none of the replayed policies that move blocks pays while a move takes link time a load needs, unless
-  remote moves cost under a quarter of a read plus a write; and modern
-  one-hit-wonder policies do not beat the best plain rule chosen per operating point
+  remote moves cost under a quarter of a read plus a write
   (\Cref{sec:ladder,sec:arrival,sec:fixed}).
   \item \textbf{(C3) An artifact and a record.} The results regenerate from public traces, on CPU except the GPU
   timings, and a checker fails on drift; the thirty-two defects that each produced a plausible number on the way here,
-  four of them retracted claims, are catalogued with the control that catches each (\Cref{sec:lessons}).
+  four of them retracted claims, are summarized in \Cref{sec:lessons} and recorded one by one in the artifact.
 \end{itemize}
 
 {\sloppy\paragraph{Artifact} The released package at \url{\artifacturl} regenerates every result on CPU, without a paid

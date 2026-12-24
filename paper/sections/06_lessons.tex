@@ -1,54 +1,26 @@
 \section{What the Measurement Took}
 \label{sec:lessons}
 Thirty-two defects produced plausible numbers that matched their artifacts on the way here
-(\Cref{tab:defects}), and four of them were claims we had to retract: the three in the row of that name
-and the tie rule. Most were found by re-verification passes after the
+and four of them were claims we had to retract. Most were found by re-verification passes after the
 paper passed every check it defined for itself, the rest by AI-agent reviews and an audit (see the
 Acknowledgments) and by an independent implementation. The catalogue records one project, not a rate; the
 artifact's lab notebook records each defect with its fix.
 
-\begin{table*}[t]
-\centering\footnotesize
-\begin{tabular}{@{}p{3.3cm}p{8.9cm}p{4.5cm}@{}}
-\toprule
-mechanism (count) & what happened & control now in the harness \\
-\midrule
-Reference-frame mismatch (6) & a split past the trace's end; ties broken by label (AUC 0.51 to 0.94); an oracle
-inheriting the heuristic's order; features and bill at different split instants & one split instant; frames
-compared explicitly \\
-Retracted claims (3) & a ``+66--88\% captured'' headline never measurable under random draws; the
-\emph{decoupling} claim, from an unreachable denominator; an LRB column that measured random eviction &
-randomized draws; both tie rules; LRB fails on constant labels \\
-Free-parameter extrapolation (3) & curves read from one cache size, trace length or conversation count (+88\%
-reversing to $-48\%$) & every convenience parameter swept \\
-Stale or parallel surfaces (3) & artifacts older than their code; figures older than their data; a notebook
-stating a falsified claim & content-hash provenance; figure and PDF manifests \\
-Unchecked summaries (3) & a misquoted band width; a ratio across action spaces; a claim contradicted by another
-trace's artifact & spans, maxima and absences asserted \\
-Unverified reports (3) & an edit script and a mutation that matched nothing ``passed''; a page guard
-matched a body word & edits, interventions and headings asserted \\
-A tie rule in the reference (1) & dead visible blocks ahead of new ones by item order; retracted for a pooled
-fast tier: ``most of the advantage is out of a split-time policy's reach'' & both rules reported; exhaustive
-check on small workloads \\
-Emphasis without verification (1) & a headline share in no artifact, mixing two references & every emphasised
-number asserted \\
-Leaks and unstated conventions (9) & post-split labels, a cut unlike the bill, magnitudes from evaluation
-futures and zero beliefs for pre-split blocks in the arrival experiment; a mixed-scale ceiling; a
-magnitude-changing order control; unstated tie and action-space conventions; creations billed as reads
-(gap inflated threefold); an unstated LFU that kept counts after eviction & a causal module with an AST taint
-test; conventions swept \\
-\bottomrule
-\end{tabular}
-\caption{The thirty-two measurement defects, by mechanism. Each produced a plausible number that matched
-its artifact.}
-\label{tab:defects}
-\end{table*}
+By mechanism they are leaks and unstated conventions (9: post-split labels, a train cut unlike the bill,
+creations billed as reads, an LFU that silently kept counts after eviction), reference-frame mismatches (6: a split
+past the trace's end, an oracle inheriting the heuristic's order), retracted claims (3), extrapolation from one
+value of a free parameter (3), stale artifacts or figures (3), unchecked summaries (3), tool reports taken on
+trust (3: an edit script and a page guard that matched nothing or the wrong thing and ``passed''), the tie rule
+of \Cref{sec:ties} (1) and an emphasised number that was in no artifact (1). Each now has a control in the
+harness: one split instant, randomized draws, sweeps of every convenience parameter, content-hash provenance for
+artifacts, figures and the PDF, and a checker that asserts every quoted span.
 
-Three lessons follow, one per convention; the first two also held in Cori's and PrefixSim's simulators. \emph{State the order of blocks without
-evidence}: any reference or policy that gives two blocks the same belief places them by a tie rule, and when
-most blocks have no evidence and the fast tier holds the live ones, the rule is the result. \emph{Count hits the way the engine serves them}: a simulator
+Three lessons follow, one per convention; the first also held in PrefixSim's simulator and the third in
+Cori's. \emph{Count hits the way the engine serves them}: a simulator
 that scores a resident block behind a miss reports what no engine delivers, and a policy that fragments
 prefixes can win on that count and lose on the engine's. \emph{Price what a policy does by the path it
 takes}: a store or a move costs a request what its write path makes it cost, so the price has to be measured in
-the stack or bounded, not assumed. A fourth sits behind them: treat every convenience choice as a
+the stack or bounded, not assumed. \emph{State the order of blocks without
+evidence}: any reference or policy that gives two blocks the same belief places them by a tie rule, and when
+most blocks have no evidence and the fast tier holds the live ones, the rule is the result. A fourth sits behind them: treat every convenience choice as a
 variable; the harness ships the split, trace length, tier capacity and billing of creations as sweeps.

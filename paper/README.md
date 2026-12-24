@@ -18,8 +18,8 @@ additive bill at measured move prices, no replayed policy that moves blocks beat
 heuristic. **Reframed 2026-11-06** after notebook §AZ showed the earlier headline ("84.4% /
 87.6% out of a split-time policy's reach", "2.3–4.9x the split ceiling") was that tie rule; sections 3–4
 (the MDP formulation and control-plane sketch) and Table 1 were removed, and the paper was then organized
-around blocks without evidence. Since 2026-11-24 it is organized around three conventions: the tie rule (§5),
-the matching rule (§6) and the write path (§7), with the remaining findings in §8 (notebook BN).
+around blocks without evidence. Since 2026-11-24 it is organized around three conventions: the tie rule (§7),
+the matching rule (§5) and the write path (§6), with the remaining findings in §8 (notebook BN).
 
 An earlier PVLDB version, with a different framing, is `main_pvldb.tex` (git tag `pvldb-final-2026-09`);
 it was never submitted. Since the ICDE version, the paper drops the two LLM-dependent sections
@@ -27,7 +27,7 @@ it was never submitted. Since the ICDE version, the paper drops the two LLM-depe
 excuses") and
 demotes the formulation from contribution to frame. See `../docs/claims_dependency.md` §AO.
 
-**The paper counts four retracted claims** (§9): the three in its "Retracted claims" row, including the
+**The paper counts four retracted claims** (§9): the three it calls "retracted claims", including the
 previous framing ("Ranking Is Not Placement"), and the tie rule behind the split-time "ceiling" (§AZ). Two
 earlier retractions predate its framing and are recorded only in the notebook. Two further sub-claims were
 falsified (§AC) and then withdrawn with two more readings when an audit found the arrival-time
@@ -108,8 +108,8 @@ one RTX A6000 (§BM, §BR); NVMe and the remote RDMA tier remain unmeasured.
 Generated into `figs/` by `../scripts/make_figures.py`, the data figures from `experiments/*.json`.
 **Four are embedded:** `fig_conventions.pdf` (the three conventions, a schematic; §1), `fig_ties.pdf` (the
 reference under both tie rules, with the dead-known reference and the seen-once rule, against the size of
-the GPU tier; §5.2), `fig_contract.pdf` (median time to first token per replay run by write path and store
-rule; §7.2) and `fig_price.pdf` (captured share against the price of a move; §8.1). The control-plane
+the GPU tier; §7.2), `fig_contract.pdf` (median time to first token per replay run by write path and store
+rule; §6.2) and `fig_price.pdf` (captured share against the price of a move; §8.1). The control-plane
 schematic `fig_architecture.pdf` was dropped when the control-plane section was compressed (2026-10-20),
 and `fig_reactive.pdf` (reactive envelope, ARC and LRB) is no longer embedded. The others in `figs/` were
 produced for longer or earlier versions and are *not* in the paper — notably `fig_locomo_baselines.pdf`
@@ -133,11 +133,11 @@ paper reads — an earlier revision had two such files diverge silently.
 | §1 Introduction, §2 Background (with the evaluation-protocol table) | complete; references verified (notebook §BC) |
 | §3 What an evaluation has to fix | the static problem and two propositions (oracle optimality; the reference depends on the tie order only through its zero-belief blocks), the three conventions, then split, billing, references, move ledgers; every result tier-only |
 | §4 Workloads | Mooncake x3, Alibaba Qwen x4, PrefixSim's two traces; A100 host for move timings, A6000 host for the serving replay |
-| §5 Convention 1: the tie rule (5.1–5.5) | 5.1 dead shares; 5.2 tie-rule references, their capacity dependence (`ties_by_capacity.json`, a twentieth of the tiers ≈ one GPU's worth) and the tie rule in Cori's simulator (`cori_ties.json`); 5.3 what the oracle knows, in parts (`evidence_ladder.json`); 5.4 deciding at arrival and the estimated prior; 5.5 why (Robbins / Good–Turing, evaluation window, age and session rules) |
-| §6 Convention 2: which hits count | PrefixSim on its own traces: counted as vLLM/SGLang match, RandomCompute's +10.4-point lead over LRU becomes −19.6 (`run_prefixsim_audit.py`) |
-| §7 Convention 3: what a store costs (7.1–7.2) | vLLM + LMCache per-block prices on the A100 (`serving_tiers_a100.json`) and the results rerun under them (`measured_table.json`); store admission replayed into vLLM through a blocking (LMCache) and an asynchronous (offloading) connector on one RTX A6000, and SGLang HiCache's three write policies (`write_contract_a6000.json`, `run_write_contract.py`, `serving_replay/`) |
+| §5 Convention 1: which hits count | PrefixSim on its own traces: counted as vLLM/SGLang match, RandomCompute's +10.4-point lead over LRU becomes −19.6 (`run_prefixsim_audit.py`) |
+| §6 Convention 2: what a store costs (6.1–6.2) | vLLM + LMCache per-block prices on the A100 (`serving_tiers_a100.json`) and the results rerun under them (`measured_table.json`); store admission replayed into vLLM through a blocking (LMCache) and an asynchronous (offloading) connector on one RTX A6000, and SGLang HiCache's three write policies (`write_contract_a6000.json`, `run_write_contract.py`, `serving_replay/`) |
+| §7 Convention 3: the tie rule (7.1–7.5) | 7.1 dead shares; 7.2 tie-rule references, their capacity dependence (`ties_by_capacity.json`, a twentieth of the tiers ≈ one GPU's worth) and the tie rule in Cori's simulator (`cori_ties.json`); 7.3 what the oracle knows, in parts (`evidence_ladder.json`); 7.4 deciding at arrival and the estimated prior; 7.5 why (Robbins / Good–Turing, evaluation window, age and session rules) |
 | §8 With the conventions fixed (8.1–8.2) | 8.1 recency, measured move price, five ledgers, one ledger for static and online, a static against a recency host tier replayed inside vLLM (`write_contract_a6000.json`, `summary.moving_vs_static`), ski rental; 8.2 reaction: ARC/LeCaR/CACHEUS/LRB + S3-FIFO/SIEVE/W-TinyLFU and libCacheSim's implementations |
-| §9 What the measurement took | thirty-two defects, four retracted claims |
+| §9 What the measurement took | thirty-two defects by mechanism (prose; the per-defect record is the notebook), four retracted claims |
 | §10 Limitations, §11 Conclusion | one host per measurement, an additive per-block bill, a declared latency table rerun under the measured one, reimplemented baselines |
 
 Every number in the paper is asserted against its artifact by `../scripts/check_paper_numbers.py`; run it
