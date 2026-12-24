@@ -14,6 +14,6 @@ downloads them and checks pinned SHA-256 digests.
 Every static and replayed result is a deterministic CPU computation. Block moves were timed on one host
 with an NVIDIA A100 80GB on PCIe Gen4 x16, an AMD EPYC 7513 host, and a rotational RAID-backed disk, on an
 otherwise idle GPU while the host's other GPUs ran other jobs; six runs of a 64\,MiB block (an 8B-class
-model with grouped-query attention, 512 tokens). The host has no NVMe and no RDMA fabric. The serving replay ran on a second host, one RTX A6000 48\,GB on
-PCIe Gen3 x16.
+model with grouped-query attention, 512 tokens). The host has no NVMe and no RDMA fabric. The serving replays ran on a second, shared host, one RTX A6000 48\,GB on
+PCIe Gen3 x16, while its other GPU ran other jobs; 31 of the 165 runs kept lost one to three requests, and eight more died at start-up (\Cref{sec:contract}).
 

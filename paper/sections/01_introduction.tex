@@ -39,7 +39,7 @@ bill (nothing at one GPU's worth), and an estimated prior for new blocks 47.0\% 
 reuse is bounded by sessions~\cite{liu2026fancyeviction}: estimators that assume independent references
 overpredict a seen block's reuse 3.7 to 8.4 times (\Cref{sec:why}).
 
-\paragraph{The matching rule} An engine reuses a block only behind its whole prefix: vLLM and SGLang stop
+\paragraph{The matching rule} An engine reuses a block only behind its whole prefix: vLLM~\cite{kwon2023pagedattention} and SGLang~\cite{zheng2024sglang} stop
 matching a request at its first miss. The open simulator of a recent eviction study counts a cached block as a
 hit even behind a block that missed; counted the way vLLM and SGLang match a request, its headline
 compute-aware policy goes from 10.4 points ahead of LRU to 19.6 points behind (\Cref{sec:matching}).
@@ -51,8 +51,7 @@ On a trace slice replayed into vLLM near saturation, storing every block raises 
 of repeated runs, when the store is asynchronous (vLLM's offloading connector); where admission leaves hits unchanged, a clairvoyant
 admission rule is 31.1\% faster on the first path and within 0.3\% on the second. In SGLang, a write rule
 documented to store a block on its second access stores every request that decodes a second token, and storing
-at a request's completion rather than at its prefill lowers mean latency by 8.8\% at the heavier load (the
-median by 17--23\%) with the same hits (\Cref{sec:contract}).
+at a request's completion rather than at its prefill lowers mean latency by 8.8\% at the heavier load with the same hits (\Cref{sec:contract}).
 
 \paragraph{With the three fixed} Replayed online, plain recency does better than any arrival-time policy when
 moving a block is free: a multi-tier LRU captures 84.5\% and 87.7\% (\Cref{sec:online}). On one A100 host a move
@@ -81,7 +80,7 @@ do not beat it (\Cref{sec:reaction}).
   remote moves cost under a quarter of a read plus a write; and modern
   one-hit-wonder policies do not beat the best plain rule chosen per operating point
   (\Cref{sec:ladder,sec:arrival,sec:fixed}).
-  \item \textbf{(C3) An artifact and a record.} Every number regenerates from public traces, on CPU except the GPU
+  \item \textbf{(C3) An artifact and a record.} The results regenerate from public traces, on CPU except the GPU
   timings, and a checker fails on drift; the thirty-two defects that each produced a plausible number on the way here,
   four of them retracted claims, are catalogued with the control that catches each (\Cref{sec:lessons}).
 \end{itemize}

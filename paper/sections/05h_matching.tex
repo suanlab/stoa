@@ -8,7 +8,7 @@ that vLLM and SGLang stop matching at a request's first miss. Under that count, 
 evicts cheap, shallow, long-idle blocks (RandomCompute) saves 10.4 points more prefill compute than LRU at the
 study's tightest cache, its headline. We added a second count to the same match, hits up to each request's
 first miss, leaving the cache's behaviour unchanged, and checked it against the simulator's own record of each
-request's missing runs: the two agree to $10^{-6}$ for every policy recorded. Before running, we registered
+request's missing runs: the two agree to $10^{-5}$ for every policy recorded (freeinference, 16k blocks). Before running, we registered
 that the headline survives if the lead stays at 5 points or more and does not if it falls below one
 (\Cref{tab:matching}).
 
@@ -26,7 +26,7 @@ RandomCompute & 63.8 & \textbf{33.7} & 60.8 & \textbf{45.7} \\
 BeladyCompute (offline) & 73.5 & \textbf{36.1} & 68.7 & 62.8 \\
 \bottomrule
 \end{tabular}
-\caption{Percent of prefill compute saved by PrefixSim at its published commit on its two public traces,
+\caption{Percent of prefill compute saved (differences in the text are of unrounded values) by PrefixSim at its published commit on its two public traces,
 16k blocks of Qwen3-Coder-30B's KV (24\,GiB), its cost model, counting every resident block as a hit or
 only the hits before a request's first miss.}
 \label{tab:matching}

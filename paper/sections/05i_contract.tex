@@ -25,12 +25,12 @@ blocking; we did not switch blocking within one.
 \end{figure}
 
 \noindent Both predictions held in every run. On traceA at 120\,GB, where the two rules' host hits agree
-(11.3\% of tokens with one connector, 12.2\% with the other), the oracle lowers median TTFT by 31.1\% when the
+(11.3\% of tokens with one connector, 12.2\% with the other), the oracle lowers median TTFT by 31.1\% (the mean by 20.9\%) when the
 store blocks and changes it by 0.3\% when it does not (18.0\% and 0.5\% at 0.2$\times$, five runs per cell); on
 coder, where the oracle's host hits are three points higher, by 21.9\% and 1.3\%. With the same tier, storing
 everything through the blocking path is 7.2\% slower than no host tier at all, through the asynchronous one
 28.6\% faster. At 40\,GB storing everything adds 72.4\% over storing none when the store blocks and $-2.8$\%
-when it does not, although its stores take 35.5\,ms per request; the oracle helps the asynchronous path there
+when it does not (49.5\% and $-4.1$\% by the mean), although its stores take 35.5\,ms per request; the oracle helps the asynchronous path there
 too, through hits (1.9\% of tokens against 13.9\%), as a simulation of the tier had predicted. Against the
 store time an additive bill charges, the blocking path pays 12 to 27 times as much near saturation and 1.4 to
 1.7 times at 0.2$\times$: the excess is queueing. A causal rule that stores only prompts of at least 2,048

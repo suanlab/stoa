@@ -93,7 +93,9 @@ def claim(label: str, needle: str, derived, source: str) -> None:
     global checked
     checked += 1
     _ASSERTED.append(str(needle))
-    ok = re.sub(r"\s+", " ", needle) in TEX
+    _n = re.sub(r"\s+", " ", needle)
+    _pat = (r"(?<![\d.,])" if _n[:1].isdigit() else "") + re.escape(_n) + (r"(?!\d)" if _n[-1:].isdigit() else "")
+    ok = re.search(_pat, TEX) is not None
     print(f"  [{'ok ' if ok else 'MISS'}] {label:<52} {derived}   ({source})")
     if not ok:
         failures.append(f"{label}: expected {needle!r} in the paper source, from {source}")
@@ -196,8 +198,6 @@ d = load("calibration_sensitivity.json")
 if d:
     print("\ncalibration sweep (experiments/calibration_sensitivity.json)")
     s2 = d["summary"]
-    claim("hand-written table headroom", f"{s2['handwritten_headroom']:.0f}\\%",
-          f"{s2['handwritten_headroom']:.1f}%", "handwritten_headroom")
     n_nm, n_tot = len(s2["non_monotonic"]), s2["n_models"] * s2["n_devices"]
     claim("non-monotonic device classes", f"{n_nm} of the {n_tot}",
           f"{n_nm}/{n_tot}", "non_monotonic")
@@ -297,7 +297,7 @@ if _el and _rs and _ct and _hz and _hzt:
     dead = [ER(t)["dead_visible_pct"] for t in PROD]
     claim("dead share, bold", f"\\textbf{{{dead[0]:.1f}\\% and {dead[1]:.1f}\\%}}", "", "evidence_ladder")
     _so = {r["trace"]: r["captured_pct"]["seen-once-last"] for r in _el["rows"] if r["split"] == 0.5 and r["actions"] == "all"}
-    claim("dead share, abstract", f"{dead[0]:.1f}\\% and {dead[1]:.1f}\\% of the blocks seen before", "", "evidence_ladder")
+    claim("dead share, abstract", f"never read again, {dead[0]:.1f}\\% and {dead[1]:.1f}\\% of those seen on two Mooncake traces", "", "evidence_ladder")
     _ds = [r["dead_visible_pct"] for r in _el["rows"] if r["trace"] in PROD]
     claim("dead share across splits", f"and {min(_ds):.1f}--{max(_ds):.1f}\\% across splits", "", "evidence_ladder")
     claim("dead share, synthetic", f"({ER('synthetic')['dead_visible_pct']:.1f}\\% on the synthetic", "", "evidence_ladder")
@@ -325,8 +325,8 @@ if _el and _rs and _ct and _hz and _hzt:
     _dl = [L(t, "visible-dead-last", "tier") for t in PROD]
     claim("references, bold", f"\\textbf{{{_df[0]:.1f}\\%\nand {_df[1]:.1f}\\%}}", "", "evidence_ladder")
     claim("references dead-last, bold", f"reaches \\textbf{{{_dl[0]:.1f}\\% and {_dl[1]:.1f}\\%}}", "", "evidence_ladder")
-    claim("references, abstract", f"reference between {_df[0]:.1f}\\% and {_df[1]:.1f}\\% of a hindsight", "", "evidence_ladder")
-    claim("references dead-last, abstract", f"oracle's advantage and {_dl[0]:.1f}\\% and {_dl[1]:.1f}\\%", "",
+    claim("references, abstract", f"oracle's advantage to\n{_df[0]:.1f}\\% and {_df[1]:.1f}\\%; in a published", "", "evidence_ladder")
+    claim("references dead-last, abstract", f"moves the reference from {_dl[0]:.1f}\\% and {_dl[1]:.1f}\\% of a hindsight", "",
           "evidence_ladder")
     claim("references, conclusion", f"reaches {min(_df):.0f}--{max(_df):.0f}\\% of\nthe oracle's advantage or "
           f"{min(_dl):.0f}--{max(_dl):.0f}\\%", "", "evidence_ladder")
@@ -988,10 +988,27 @@ if _wc:
     _rb_early = _ws["robust"]
     _sm_early = lambda v: f"${v:.1f}$" if v < 0 else f"{v:.1f}"                        # noqa: E731
     _upp = _ws["pooled"]["all_vs_none/traceA1200/40/lmcache@0.35"]["pct"]
-    claim("abstract: near saturation", f"storing every block raises median time to first token by {_upp:.1f}\\% over "
-          "storing none when the connector blocks on the save and\n"
-          f"by ${_ws['pooled']['all_vs_none/traceA1200/40/offload@0.35']['pct']:.1f}$\\%, within the spread of repeated runs",
-          "", "write_contract_a6000")
+    _uoff = _ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"]
+    claim("abstract: near saturation", f"storing every block rather than none raises median time to first token by "
+          f"{_upp:.1f}\\% through\nLMCache, which blocks on each save, and changes it by ${_uoff:.1f}$\\%, within the "
+          "spread of repeated runs", "", "write_contract_a6000")
+    # means beside the medians (pooled over each cell's runs)
+    def _cm(wl, gb, conn, pol):
+        c = [x for x in _ws["cells"] if (x["workload"], x["host_gb"], x["connector"], x["policy"], x["speed"])
+             == (wl, gb, conn, pol, 0.35)]
+        assert len(c) == 1 and c[0]["runs"] == 5, (wl, gb, conn, pol)
+        return sum(c[0]["mean_ms"]) / 5
+    _mb = 100 * (_cm("traceA1200", 40, "lmcache", "store-all") / _cm("traceA1200", 40, "lmcache", "store-none") - 1)
+    _ma = 100 * (_cm("traceA1200", 40, "offload", "store-all") / _cm("traceA1200", 40, "offload", "store-none") - 1)
+    _mo = 100 * (1 - _cm("traceA600", 120, "lmcache", "oracle") / _cm("traceA600", 120, "lmcache", "store-all"))
+    claim("store-all vs none, by the mean", f"({_mb:.1f}\\% and ${_ma:.1f}$\\% by the mean)", "", "write_contract_a6000")
+    claim("oracle gain, by the mean", f"(the mean by {_mo:.1f}\\%)", "", "write_contract_a6000")
+    # what the paper discloses about the shared host's runs
+    _er = [x["errors"] for x in _wc["runs"].values() if x["errors"]]
+    assert max(_er) <= 3
+    claim("runs with lost requests", f"{len(_er)} of the {len(_wc['runs'])} runs kept lost one to three requests, and "
+          f"eight more died at start-up", "", "write_contract_a6000")
+    assert len(_wc["failed_runs"]) == 8
     # "within the spread of repeated runs": the pooled change is smaller than either rule's range over its five runs
     _sp = [c["p50_ms"] for c in _ws["cells"] if c["workload"] == "traceA1200" and c["host_gb"] == 40
            and c["speed"] == 0.35 and c["connector"] == "offload" and c["policy"] in ("store-all", "store-none")]
@@ -1056,8 +1073,6 @@ if _wc:
     _wt = _ws["sglang_write_timing"]
     _k, _dr = _wt["kernel"]["selective_faster_pct"], _wt["direct"]["selective_faster_pct"]
     claim("SGLang write timing", f"by {_k[0]:.1f}, {_k[1]:.1f}\nand {_k[2]:.1f}\\% in three runs", "", "write_contract_a6000")
-    claim("intro: SGLang median", f"(the median by\n{min(_k):.0f}--{max(_k):.0f}\\%) with the same hits", "",
-          "write_contract_a6000")
     _wb = _reg["S3_write_back_penalty_grows_with_load"]["ms"]
     _sgr = {(r["host_gb"], r["policy"], r["speed"]): r["p50_ms"] for r in _ws["sglang_rows"]}
     claim("SGLang write-back", f"Blocking write-back costs {_wb['0.35']:.1f}\\,ms at\n0.35$\\times$ and "
@@ -1086,7 +1101,7 @@ if _wc:
     _C = {(c["workload"], c["host_gb"], c["connector"], c["policy"], c["speed"]): c for c in _ws["cells"]}
     _pp = lambda k: _po[k]["pct"]                                                        # noqa: E731
     claim("pooled: 120 GB oracle gains", f"the oracle lowers median TTFT by {-_pp('oracle_vs_all/traceA600/120/lmcache@0.35'):.1f}"
-          f"\\% when the\nstore blocks and changes it by {_pp('oracle_vs_all/traceA600/120/offload@0.35'):.1f}\\% when it does not "
+          f"\\% (the mean by {_mo:.1f}\\%) when the\nstore blocks and changes it by {_pp('oracle_vs_all/traceA600/120/offload@0.35'):.1f}\\% when it does not "
           f"({-_pp('oracle_vs_all/traceA600/120/lmcache@0.2'):.1f}\\% and {_pp('oracle_vs_all/traceA600/120/offload@0.2'):.1f}"
           "\\% at 0.2$\\times$, five runs per cell)", "", "write_contract_a6000")
     assert all(_po[k]["runs"] == [5, 5] for k in _po if k.startswith("oracle_vs_all/traceA600")), "five runs per cell"
@@ -1110,6 +1125,8 @@ if _wc:
     assert set(_wc["harness_sha256_campaign4"]) >= {"staticstore_connector.py", "plan_static.py", "run_one.sh",
                                                     "campaigns/campaign4.sh", "campaigns/campaign4_runs.txt"}
     assert _wc["harness_sha256_before_campaign4"]["client.py"] != _wc["harness_sha256"]["client.py"]
+    assert not any(r["load"]["excluded"] for r in _wc["runs"].values() if r.get("campaign") == "campaign4"), \
+        "a kept campaign4 run passed the load bound: the paper says only the first attempt was discarded"
     _mv = _ws["moving_vs_static"]
     assert all(_mv["registered"].values()), _mv["registered"]
     _m40, _m120 = _mv["per_host_gb"]["40"], _mv["per_host_gb"]["120"]
@@ -1174,7 +1191,7 @@ if _pm:
     assert _lead("freeinference", K16, True) < 1, "registered: the headline survives first-miss scoring"
     claim("PrefixSim headline lead", f"RandomCompute) saves {_lead('freeinference', K16, False):.1f} points more prefill "
           "compute than LRU", "", "prefixsim_matching")
-    claim("abstract: gain and loss", f"policy's {_lead('freeinference', K16, False):.1f}-point\ngain over LRU at the smallest cache into a "
+    claim("abstract: gain and loss", f"policy's {_lead('freeinference', K16, False):.1f}-point gain over LRU at the smallest cache becomes a\n"
           f"{-_lead('freeinference', K16, True):.1f}-point loss", "", "prefixsim_matching")
     claim("intro: ahead and behind", f"goes from {_lead('freeinference', K16, False):.1f} points ahead\nof LRU to "
           f"{-_lead('freeinference', K16, True):.1f} points behind", "", "prefixsim_matching")

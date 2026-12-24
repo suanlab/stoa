@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{32}
+\begin{thebibliography}{36}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -36,6 +36,17 @@
 \providecommand\bibinfo[2]{#2}
 \providecommand\natexlab[1]{#1}
 \providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[\protect\citeauthoryear{Belady}{Belady}{1966}]%
+        {belady1966}
+\bibfield{author}{\bibinfo{person}{L.~A. Belady}.} \bibinfo{year}{1966}\natexlab{}.
+\newblock \showarticletitle{A Study of Replacement Algorithms for a Virtual-Storage Computer}.
+\newblock \bibinfo{journal}{\emph{IBM Systems Journal}} \bibinfo{volume}{5}, \bibinfo{number}{2} (\bibinfo{year}{1966}), \bibinfo{pages}{78--101}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1147/sj.52.0078}
+\showDOI{\tempurl}
+
 
 \bibitem[\protect\citeauthoryear{Canim, Mihaila, Bhattacharjee, Ross, and Lang}{Canim et~al\mbox{.}}{2010}]%
         {canim2010ssdbufferpool}
@@ -130,6 +141,14 @@
 \showDOI{\tempurl}
 
 
+\bibitem[\protect\citeauthoryear{Kwon, Li, Zhuang, Sheng, Zheng, et~al\mbox{.}}{Kwon et~al\mbox{.}}{2023}]%
+        {kwon2023pagedattention}
+\bibfield{author}{\bibinfo{person}{Woosuk Kwon}, \bibinfo{person}{Zhuohan Li}, \bibinfo{person}{Siyuan Zhuang}, \bibinfo{person}{Ying Sheng}, \bibinfo{person}{Lianmin Zheng}, {et~al\mbox{.}}} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Efficient Memory Management for Large Language Model Serving with {PagedAttention}}. In \bibinfo{booktitle}{\emph{29th ACM Symposium on Operating Systems Principles (SOSP)}}.
+\newblock
+\showeprint[arxiv]{2309.06180}
+
+
 \bibitem[\protect\citeauthoryear{Li, Gu, Huan, Wang, Yao, Tian, and Chen}{Li et~al\mbox{.}}{2025}]%
         {li2025hotprefix}
 \bibfield{author}{\bibinfo{person}{Yuhang Li}, \bibinfo{person}{Rong Gu}, \bibinfo{person}{Chengying Huan}, \bibinfo{person}{Zhibin Wang}, \bibinfo{person}{Renjie Yao}, \bibinfo{person}{Chen Tian}, {and} \bibinfo{person}{Guihai Chen}.} \bibinfo{year}{2025}\natexlab{}.
@@ -139,6 +158,18 @@
 \urldef\tempurl%
 \url{https://doi.org/10.1145/3749168}
 \showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{{libCacheSim contributors}}{{libCacheSim contributors}}{2025}]%
+        {libcachesim}
+\bibfield{author}{\bibinfo{person}{{libCacheSim contributors}}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{{libCacheSim}: A High-Performance Cache Simulator and Library}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://github.com/1a1a11a/libCacheSim}
+\showURL{%
+\tempurl}
 
 
 \bibitem[\protect\citeauthoryear{Liu, Yu, and Yang}{Liu et~al\mbox{.}}{2026}]%
@@ -366,6 +397,14 @@
 \urldef\tempurl%
 \url{https://doi.org/10.14778/3827998.3828047}
 \showDOI{\tempurl}
+
+
+\bibitem[\protect\citeauthoryear{Zheng, Yin, Xie, Sun, Huang, et~al\mbox{.}}{Zheng et~al\mbox{.}}{2024}]%
+        {zheng2024sglang}
+\bibfield{author}{\bibinfo{person}{Lianmin Zheng}, \bibinfo{person}{Liangsheng Yin}, \bibinfo{person}{Zhiqiang Xie}, \bibinfo{person}{Chuyue Sun}, \bibinfo{person}{Jeff Huang}, {et~al\mbox{.}}} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{SGLang}: Efficient Execution of Structured Language Model Programs}. In \bibinfo{booktitle}{\emph{Advances in Neural Information Processing Systems (NeurIPS)}}.
+\newblock
+\showeprint[arxiv]{2312.07104}
 
 
 \bibitem[\protect\citeauthoryear{Zhou, Arulraj, Pavlo, and Cohen}{Zhou et~al\mbox{.}}{2021}]%

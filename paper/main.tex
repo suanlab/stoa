@@ -51,19 +51,23 @@ Block: How Evaluation Conventions Decide KV-Cache Results [Experiment, Analysis 
 \email{suanlee@semyung.ac.kr}
 
 \begin{abstract}
-KV-cache tiering is evaluated by replaying traces, and three conventions that evaluations leave unstated decide
-what they report. \emph{Tie rule:} on two production Mooncake traces, 92.8\% and 95.0\% of the
-blocks seen before the split are never read again, and a clairvoyant split-time reference gives them the same
-belief as blocks not yet created. With a multi-node fast tier, ordering them
-first or last moves the reference between 20.4\% and 15.3\% of a hindsight oracle's advantage and 77.8\% and 76.2\%; at one GPU's worth the two nearly meet. In a published page scheduler's simulator, the tie order alone moves
-the best period's runtime by up to 6.4\%, twice its headline margin. \emph{Matching rule:} in an eviction
-study's simulator, counting hits as vLLM and SGLang match them turns a compute-aware policy's 10.4-point
-gain over LRU at the smallest cache into a 19.6-point loss. \emph{Write path:} inside vLLM near saturation with a crowded host tier, storing every block
-raises median time to first token by 72.4\% over storing none when the connector blocks on the save and
-by $-2.8$\%, within the spread of repeated runs, when it does not. With the conventions fixed, a parameter-free rule
-recovers 39.2\% and 43.3\% in a static bill (none at one GPU's worth), and in an additive bill at measured move prices no
-replayed policy that moves blocks beats a static frequency heuristic on the production traces unless an unmeasured
-remote move costs under a quarter of a read plus a write. The artifact regenerates the results and catalogues thirty-two defects that each produced a plausible number.
+KV-cache tiering is evaluated by replaying traces, and three choices that evaluations leave unstated decide
+what they report. \emph{Matching rule:} vLLM and SGLang reuse a cached block only behind its
+whole prefix. An eviction study's simulator counts every cached block; counted as
+the engines match, its compute-aware policy's 10.4-point gain over LRU at the smallest cache becomes a
+19.6-point loss. \emph{Write path:} inside vLLM near saturation with a
+crowded host tier, storing every block rather than none raises median time to first token by 72.4\% through
+LMCache, which blocks on each save, and changes it by $-2.8$\%, within the spread of repeated runs, through
+vLLM's asynchronous connector; the connectors differ in more than blocking. \emph{Tie rule:} a clairvoyant split-time reference gives blocks that are
+never read again, 92.8\% and 95.0\% of those seen on two Mooncake traces, the same zero belief as blocks not
+yet created. Placing them first, as our own earlier harness did, is a dominated choice, yet with
+a multi-node fast tier it moves the reference from 77.8\% and 76.2\% of a hindsight oracle's advantage to
+20.4\% and 15.3\%; in a published page scheduler's simulator, the tie
+order alone moves the best period's runtime by up to 6.4\%, twice its headline margin. With the three fixed, a
+parameter-free rule recovers 39.2\% and 43.3\% in a static bill (none at one GPU's worth), and in an additive
+bill at measured move prices no replayed policy that moves blocks beats a static frequency heuristic on the
+production traces unless an unmeasured remote move costs under a quarter of a read plus a write. The artifact
+regenerates the results and records the defects found on the way.
 \end{abstract}
 
 \maketitle

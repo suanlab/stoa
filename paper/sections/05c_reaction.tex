@@ -1,7 +1,7 @@
 \subsection{Where reaction stands}
 \label{sec:reaction}
 The alternative to forecasting is to react. This section measures something different from the sections
-before it: a single cache's hit rate as a fraction of Belady's, with no move price. On the full Mooncake
+before it: a single cache's hit rate as a fraction of Belady's~\cite{belady1966}, with no move price. On the full Mooncake
 traces, reactive tiering reaches 75--99\% of Belady's hit rate on the toolagent trace and 40--94\% on
 open-ended conversation using LRU, LFU or a fill-once cache alone. Our LFU, like the frequency experts of
 LeCaR and CACHEUS below, keeps a block's count after the block is evicted. Admitting the adaptive and learned
@@ -64,7 +64,7 @@ both traces. What they do not beat is the best plain rule chosen per operating p
 isolate why.
 
 \paragraph{An independent implementation} We replayed both traces at the same tier sizes through the
-implementations in libCacheSim, inside PrefixSim (\Cref{sec:matching}). Its LRU, ARC and SIEVE agree with ours
+implementations in libCacheSim~\cite{libcachesim}, inside PrefixSim (\Cref{sec:matching}). Its LRU, ARC and SIEVE agree with ours
 within 0.6 points of Belady and its CACHEUS within 1.9. Its LFU does not: it forgets a block's count when the
 block is evicted, where ours keeps it, and it scores up to 14.7 points lower; LeCaR and W-TinyLFU, which use
 frequency, score up to 16.8 and 15.7 lower, and its S3-FIFO 17.3 lower at the largest tier. The comparisons in

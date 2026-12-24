@@ -49,7 +49,7 @@ link time a load needs, as on our A100 host. An asynchronous store left the requ
 loads of \Cref{sec:contract}, where the link had time to spare; where moves are hidden the same way, the bill
 falls toward the free ledger, which bounds what recency could gain. We therefore replayed one tier inside vLLM,
 whose asynchronous offloading connector hides stores: under an LRU GPU cache, its recency host tier against host
-tiers that admit a fixed plan and never evict (traceA at 0.35$\times$, four interleaved blocks, registered). This
+tiers that admit a fixed plan and never evict (traceA at 0.35$\times$, four interleaved blocks, registered; each run started after ten quiet minutes on the shared host, after a first attempt under load was discarded). This
 is admission to one tier, not the multi-tier moves of the free ledger above. The plans rank the warm-up's blocks
 as the heuristic and the prior do: at 40\,GB the heuristic's plan holds warm-up blocks only, 97\% of them seen
 once, in first-appearance order, and the prior's 120\,GB plan uses the number of later arrivals. With a 40\,GB host tier the
