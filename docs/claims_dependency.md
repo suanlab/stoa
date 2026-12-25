@@ -3608,3 +3608,14 @@ ends on page 11.
 **Not done.** Toggling blocking within one connector and a load sweep (GPU); first-miss matching applied to
 the paper's own Section 8 replays; a sweep of the count-1 tie inside the heuristic; a create-on-GPU anchor and
 a discard-and-recompute action. The title is unchanged.
+
+**Addendum (2026-12-25): four defects the reordering left, found by a second cold round.** (1) Three Figure 1
+panel references kept their old letters (Section 3 and Section 6.2 cited panel c for the write path, Section 3
+panel a for the tie rule). (2) The introduction printed the asynchronous change as 2.8% where the abstract
+printed −2.8%; the checker's needle was a literal, so it passed. (3) Section 9 claimed "sweeps of every
+convenience parameter" while `REPRODUCIBILITY.md` Section 6 said the control was not wired in; the paper now
+names the three sweeps that exist and the document names their scripts and says there is no generic guard.
+(4) The ten-simulator table behind Section 5's last sentence is in §BN of this notebook, and the paper now
+says so. The checker asserts the signed value from the artifact in both places and the three panel letters
+(180 checks). The second round's ratings were unchanged (five Weak Reject); the shared requests are a
+blocking toggle within one connector, a load sweep, and a narrower title and abstract.

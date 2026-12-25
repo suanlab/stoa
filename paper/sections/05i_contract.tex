@@ -1,7 +1,7 @@
 \subsection{Admission inside a serving stack}
 \label{sec:contract}
 The additive bill charges a store as a constant paid by the request that creates the block. Whether the
-request pays it depends on the connector's write path (\Cref{fig:conventions}c): LMCache's in-process connector
+request pays it depends on the connector's write path (\Cref{fig:conventions}b): LMCache's in-process connector
 blocks each step until its saves to host memory complete, while vLLM's offloading connector submits them
 asynchronously. We replayed slices of Alibaba's traceA (1,200 and 600 requests) and coder (600 requests), the
 first third of each warming the caches, open-loop at the trace's arrival times scaled, prompts built from the block hashes (equal hashes give equal tokens) with the trace's output lengths, against vLLM 0.11 with the same model on one RTX A6000 (PCIe

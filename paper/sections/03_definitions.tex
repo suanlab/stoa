@@ -64,11 +64,11 @@ resident block as a hit can report what no engine serves (\Cref{sec:matching}).
 
 \paragraph{Convention 2: what a store costs} Our bill is additive: every read and every move adds its price,
 with no overlap, queueing or batching. In a serving stack, what a store costs a request depends on the
-connector's write path (\Cref{fig:conventions}c), and under load it is not a constant (\Cref{sec:writepath}).
+connector's write path (\Cref{fig:conventions}b), and under load it is not a constant (\Cref{sec:writepath}).
 
 \paragraph{Convention 3: blocks without evidence} A reference that knows the visible blocks' futures gives two
 kinds of block the same belief, zero: a \emph{new} block, which no policy has seen, and a \emph{dead} visible
-block, which has a history but will not be read again (\Cref{fig:conventions}a). A policy cannot tell a dead
+block, which has a history but will not be read again (\Cref{fig:conventions}c). A policy cannot tell a dead
 block from a live one; the reference can. A sort by belief alone orders them by a tie rule, usually item order, which puts the dead
 blocks first: a dominated choice (Proposition~2) that our own harness made. We vary it (\Cref{sec:evidence}).
 

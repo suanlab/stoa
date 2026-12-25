@@ -303,7 +303,7 @@ not just in prose:
 | One split instant shared by features and costs | `kvct.load_kvct_with_meta`, `place_with_beliefs_at` in `scripts/train_kvct_placement.py`; `causal.split_by_arrival` |
 | Ranking metric handles ties by mid-rank | `scripts/train_session_features.py::auc` |
 | A no-learning baseline of the same form as the learned one | `sequential.prefix_greedy_cost` |
-| **(missing — the gap that cost us)** sweep every parameter fixed for convenience | not wired in; trace length, pool size, and tier size each produced a reversed claim |
+| Sweep the parameters once fixed for convenience (trace length, pool size and tier size each produced a reversed claim) | `scripts/run_split_sensitivity.py` (split instant), `scripts/run_ties_by_capacity.py` and `scripts/run_capacity_ladder.py` (tier size), the full-length Alibaba replays (trace length). There is no generic guard: a newly introduced parameter is swept only if someone adds it |
 | Optimized simulator pinned to the reference implementation | `eval/online.simulate_fast`, `tests/test_online_fast.py` (96/96 exact match) |
 | Eviction tie rules stated explicitly (LFU, then LRU) | `eval/online._victim` / `key_of` — an implicit rule made two correct implementations disagree |
 | Placement tie rules identical in **all three** routines (numerator and denominator) | `sequential.place_with_beliefs` / `prefix_greedy_cost` / `_oracle_cost` — fixing one of three let a ratio be built from two different rules; its only symptom was two artifacts disagreeing (§W) |

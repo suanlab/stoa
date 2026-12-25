@@ -1026,8 +1026,19 @@ if _wc:
     assert len(_sp) == 2 and all(len(v) == 5 for v in _sp)
     assert all(100 * (max(v) - min(v)) / (sum(v) / 5) > abs(_ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"])
                for v in _sp), "the asynchronous change is not within the run-to-run spread"
-    claim("intro: within the spread", "and changes it by 2.8\\%, within the spread\nof repeated runs", "",
-          "write_contract_a6000")
+    _async = _ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"]
+    # the sign is part of the claim: the introduction once dropped it while the abstract kept it
+    claim("intro: within the spread (signed)", f"and changes it by ${_async:.1f}$\\%, within the spread\nof repeated runs",
+          _async, "write_contract_a6000")
+    claim("abstract: asynchronous change (signed)", f"changes it by ${_async:.1f}$\\%, within the spread of repeated runs",
+          _async, "write_contract_a6000")
+    # Figure 1's panels are (a) matching, (b) write path, (c) tie rule; a reordering once left the letters behind
+    claim("Figure 1 panel: write path in Section 3", "connector's write path (\\Cref{fig:conventions}b), and under load", "", "fig_conventions")
+    claim("Figure 1 panel: write path in Section 6", "connector's write path (\\Cref{fig:conventions}b): LMCache", "", "fig_conventions")
+    claim("Figure 1 panel: tie rule in Section 3", "will not be read again (\\Cref{fig:conventions}c)", "", "fig_conventions")
+    _letters = re.findall(r"fig:conventions\}([a-c])", "".join(open(os.path.join(ROOT, "paper", "sections", f)).read()
+                          for f in sorted(os.listdir(os.path.join(ROOT, "paper", "sections")))))
+    assert sorted(_letters) == ["b", "b", "c"], f"an unchecked Figure 1 panel reference: {_letters}"
     claim("intro: near saturation", f"storing\nevery block raises median time to first token by {_upp:.1f}\\% over storing "
           "none when the store blocks the step", "", "write_contract_a6000")
     _up2 = _ws["store_all_minus_store_none"]["lmcache@0.2"]["pct"]
