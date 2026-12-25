@@ -19,3 +19,25 @@ Campaign 4 (notebook BR, 2026-11-29/30): moving against static host tiers inside
                       the load, and run_write_contract.py excludes a run with any sample above 20. The plans
                       (plan_static_40.json, plan_static_120.json) come from ../plan_static.py on the slice
                       --start 10000 --n 600 --warmup 200; the collector regenerates and compares them.
+
+Campaign 5 (notebook BW, criterion written 2026-12-25 before any run): blocking toggled within one connector.
+  campaign5_runs.txt  45 runs on traceA1200 at a 40 GB host tier. Blocks 1-5 at 0.35x: {offload, offblock,
+                      lmcache} x {store-all, store-none}, shuffled within the block (random.Random(20261225)).
+                      Blocks 6-8 at 0.2x: the same without offblock store-none. A sixth column is the block id.
+  offblock            ../blockstore_connector.py: vLLM's offloading connector, with the one change that the step
+                      which submits a save synchronizes the save stream before it returns.
+  campaign5.sh        campaign4.sh's launcher (ten quiet minutes before each run, load sampled every 30 s, the
+                      same exclusion rule), with the 400-request warm-up of this slice.
+  Readings fixed in advance, at 0.35x, on the upper median of time to first token:
+    validity  offblock store-none equals offload store-none within the two cells' ranges over runs, and
+              offblock store-all reports waits (STOA_BLOCKSTORE). If either fails, the toggle is not what it
+              claims and nothing below is read.
+    dose      save_ms per measured request under offblock store-all, beside LMCache's store time per request.
+    isolated  offblock store-all exceeds offblock store-none by more than the larger of the two cells' ranges.
+              Then blocking alone moves time to first token in a connector that is otherwise unchanged, and
+              the paper reports that rise and its ratio to the dose beside LMCache's.
+    null      the difference is within those ranges. If the dose is at least half of LMCache's, blocking is not
+              what separates the two connectors. If it is under a quarter, the test says nothing about
+              LMCache's rise, and the paper's claim is worded as a difference between these two connectors.
+              Between a quarter and a half we report the numbers and draw neither conclusion.
+  Either way the 72.4% / -2.8% contrast is restated from this campaign's own LMCache and offload cells.

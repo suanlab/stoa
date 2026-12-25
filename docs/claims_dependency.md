@@ -3619,3 +3619,14 @@ names the three sweeps that exist and the document names their scripts and says 
 says so. The checker asserts the signed value from the artifact in both places and the three panel letters
 (180 checks). The second round's ratings were unchanged (five Weak Reject); the shared requests are a
 blocking toggle within one connector, a load sweep, and a narrower title and abstract.
+
+### §BW — blocking toggled within one connector (criterion written 2026-12-25, before any run)
+
+Both cold rounds asked for the same experiment: the 72.4% against −2.8% contrast compares LMCache with
+vLLM's offloading connector, which differ in more than whether a save blocks. `blockstore_connector.py`
+is the offloading connector with one change: `wait_for_save`, which in the stock connector only submits
+the GPU-to-host copies on their own CUDA stream, then synchronizes that stream, so the step waits for
+every save it submitted. It reports the forward work still queued at that point separately from the save
+wait, since only the second is added delay. The run list, the launcher and the readings fixed in advance
+(validity, dose, isolated, null) are in `scripts/serving_replay/campaigns/README.txt`, campaign 5.
+Not in this campaign: a load sweep beyond the two rates already used, a second trace window, a second model.

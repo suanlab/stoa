@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One (connector, policy, speed) run of the serving replay (notebook §BM). Starts a fresh vLLM server (so no
 # cache state is shared between runs), replays the workload, then stops the server by its PID.
-# Usage: run_one.sh CONNECTOR POLICY SPEED WORKLOAD OUTDIR      CONNECTOR in {none, lmcache, offload}
+# Usage: run_one.sh CONNECTOR POLICY SPEED WORKLOAD OUTDIR      CONNECTOR in {none, lmcache, offload, offblock, offstatic}
 set -euo pipefail
 CONN=$1; POLICY=$2; SPEED=$3; WL=$4; OUT=$5
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -29,6 +29,10 @@ case $CONN in
     # 2 MiB per 16-token block for this model (32 layers x 8 KV heads x 128 x 2 x bf16 x 16 tokens)
     NB=$(( CPU_GB * 1024 / 2 ))
     ARGS+=(--kv-transfer-config "{\"kv_connector\":\"SkipStoreOffloadingConnector\",\"kv_connector_module_path\":\"skipstore_connector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"num_cpu_blocks\":$NB}}") ;;
+  offblock)
+    # the offloading connector with one change: the step waits for each save it submits (notebook BW)
+    NB=$(( CPU_GB * 1024 / 2 ))
+    ARGS+=(--kv-transfer-config "{\"kv_connector\":\"BlockingStoreOffloadingConnector\",\"kv_connector_module_path\":\"blockstore_connector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"num_cpu_blocks\":$NB}}") ;;
   offstatic)
     # the offloading connector with a static host tier for POLICY static / prior (notebook BR)
     NB=$(( CPU_GB * 1024 / 2 ))
