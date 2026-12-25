@@ -21,7 +21,7 @@ Campaign 4 (notebook BR, 2026-11-29/30): moving against static host tiers inside
                       --start 10000 --n 600 --warmup 200; the collector regenerates and compares them.
 
 Campaign 5 (notebook BW, criterion written 2026-12-25 before any run): blocking toggled within one connector.
-  campaign5_runs.txt  45 runs on traceA1200 at a 40 GB host tier. Blocks 1-5 at 0.35x: {offload, offblock,
+  campaign5_runs.txt  85 runs on traceA1200 at a 40 GB host tier. Blocks 1-5 at 0.35x: {offload, offblock,
                       lmcache} x {store-all, store-none}, shuffled within the block (random.Random(20261225)).
                       Blocks 6-8 at 0.2x: the same without offblock store-none. A sixth column is the block id.
   offblock            ../blockstore_connector.py: vLLM's offloading connector, with the one change that the step
@@ -41,3 +41,8 @@ Campaign 5 (notebook BW, criterion written 2026-12-25 before any run): blocking 
               LMCache's rise, and the paper's claim is worded as a difference between these two connectors.
               Between a quarter and a half we report the numbers and draw neither conclusion.
   Either way the 72.4% / -2.8% contrast is restated from this campaign's own LMCache and offload cells.
+  Load sweep (blocks 9-10, added before any run; random.Random(20261226)): the five cells without offblock
+              store-none at 0.1x, 0.15x, 0.275x and 0.425x, twice each, each block shuffled across rates. With
+              0.2x and 0.35x this gives six rates per cell. No pass or fail is attached: the sweep is reported
+              as store-all minus store-none against the offered rate, with the achieved rate and the client's
+              send lag, and "near saturation" is then stated as a position on that curve.

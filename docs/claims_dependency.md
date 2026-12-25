@@ -3629,4 +3629,4 @@ the GPU-to-host copies on their own CUDA stream, then synchronizes that stream, 
 every save it submitted. It reports the forward work still queued at that point separately from the save
 wait, since only the second is added delay. The run list, the launcher and the readings fixed in advance
 (validity, dose, isolated, null) are in `scripts/serving_replay/campaigns/README.txt`, campaign 5.
-Not in this campaign: a load sweep beyond the two rates already used, a second trace window, a second model.
+The list also holds a load sweep (four more rates, twice each, added before any run). Not in this campaign: a second trace window, a second model.
