@@ -1,17 +1,23 @@
-"""vLLM 0.11 OffloadingConnector in which the step that submits a store waits for it (notebook BW).
+"""vLLM 0.11 OffloadingConnector with a serial, blocking save (notebook BW).
 
-The stock `wait_for_save` submits the GPU-to-host copies on the handler's own CUDA stream and returns, so
-the copies overlap the following steps. This subclass then synchronizes that stream: the model runner does
-not return from the step until every save it submitted has finished. Nothing else changes. Block size, the
-host tier and its recency eviction, loads, and the per-request store skip (imported from
-skipstore_connector, with its STOA_HITS / STOA_SKIPSTORE instrumentation) are the same code paths as the
-asynchronous runs.
+The stock `wait_for_save` submits the GPU-to-host copies on the handler's own CUDA stream and returns. It is
+called while the step's forward kernels are still queued, so the copies run beside the forward pass and
+beside later steps. This subclass makes the save serial: it first waits for the forward work of the step,
+then submits the copies, then waits for them, so the model runner does not return from the step until
+every save has finished and no save overlaps computation. Nothing else changes. Block size, the host tier
+and its recency eviction, loads, and the per-request store skip (imported from skipstore_connector, with
+its STOA_HITS / STOA_SKIPSTORE instrumentation) are the same code paths as the asynchronous runs.
 Load with: kv_connector="BlockingStoreOffloadingConnector", kv_connector_module_path="blockstore_connector".
 
+A first version submitted the copies before waiting for the forward work and then synchronized both
+streams. In a 300-request smoke run its steps waited 86.1 s for the forward work and 8.6 ms in total for
+the saves: the copies had finished inside the forward pass, so nothing was added. That version ran in no
+campaign.
+
 STOA_BLOCKSTORE lines (cumulative, every 100 steps) report, over steps that submitted a store:
-  fwd_ms   time to synchronize the current stream first, i.e. forward work still queued when the save is
-           submitted; the stock connector would pay this later in the step too, so it is not the added delay
-  save_ms  time to then synchronize the save stream: the delay this connector adds to the step
+  fwd_ms   time to synchronize the current stream, i.e. the forward work of the step; a step pays it in
+           the stock connector too (before sampling), so it is not added delay
+  save_ms  time from submitting the copies to the end of the save-stream synchronize: the added delay
 """
 import time
 
@@ -27,12 +33,14 @@ class BlockingStoreOffloadingConnector(OffloadingConnector):
 
     def wait_for_save(self):
         n = len(self._connector_metadata.reqs_to_store)
-        super().wait_for_save()
         _block["steps"] += 1
-        if n:
+        if not n:
+            super().wait_for_save()
+        else:
             t0 = time.perf_counter()
             torch.cuda.current_stream().synchronize()
             t1 = time.perf_counter()
+            super().wait_for_save()
             for h in self.connector_worker.worker.handlers:
                 stream = getattr(h, "d2h_stream", None)
                 if stream is not None:

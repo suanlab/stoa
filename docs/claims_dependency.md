@@ -3630,3 +3630,15 @@ every save it submitted. It reports the forward work still queued at that point 
 wait, since only the second is added delay. The run list, the launcher and the readings fixed in advance
 (validity, dose, isolated, null) are in `scripts/serving_replay/campaigns/README.txt`, campaign 5.
 The list also holds a load sweep (four more rates, twice each, added before any run). Not in this campaign: a second trace window, a second model.
+
+**Smoke runs before the campaign (2026-12-27), and one change to the connector.** The first version of
+`blockstore_connector.py` submitted the copies as the stock connector does and then synchronized both
+streams. On the 300-request smoke slice (speed 1.0, saturated) its steps waited 86.1 s for the forward
+work and 8.6 ms in total for the saves: the stock connector submits its copies while the step's forward
+kernels are still queued, the copies finish inside the forward pass, and waiting for them afterwards adds
+nothing (median TTFT 37.1 s against 37.5 s with no stores). So "blocking" in the sense of LMCache's save,
+which runs after the step's computation and before the next, needs the save to be serial as well. The
+version that runs in campaign 5 waits for the forward work, then submits the copies, then waits for them.
+On the same slice: 16.4 s of save wait over 1,432 store jobs and 37,550 GPU blocks (the same jobs and
+blocks, and the same hit counts, as the first version), wall time 131 s against 115 s. The readings fixed
+on 12-25 are unchanged; the change was made before any campaign run and is the file's sha256 in the artifact.
