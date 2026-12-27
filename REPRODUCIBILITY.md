@@ -39,7 +39,7 @@ from them on CPU. The GPU environment that produced the A100 measurements is in 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt   # every package pinned, transitive ones included
 pip install -e . --no-deps             # the package itself, without re-resolving the pins
-pytest -q                    # 333 tests, ~3 min; torch-gated tests skip cleanly without torch
+pytest -q                    # 335 tests, ~3 min; torch-gated tests skip cleanly without torch
 
 # Or, without the lock (looser, not the reference versions):
 #   pip install -e ".[dev,rl,eval,figures]"
@@ -349,7 +349,7 @@ The claim table above is complete but not ordered by cost. These four commands a
 cheapest first. The first needs no data, no network and no credentials.
 
 ```bash
-make verify           # ~4 min   333 tests + every paper number against its artifact
+make verify           # ~4 min   335 tests + every paper number against its artifact
 make data-check       # instant  are the traces present and the right length?
 make reproduce-fast   # about 2.5 h or less   the central claims, regenerated from the Mooncake traces (154 min from a
                       #          clean clone, before seven steps the paper does not cite moved to reproduce-full)

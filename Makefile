@@ -22,7 +22,7 @@ SHELL := /bin/bash
 .PHONY: reproduce-external reproduce-prefixsim reproduce-cori help verify reproduce-fast reproduce-full reproduce-llm figures paper clean data-check
 
 help:
-	@echo "make verify          — 333 tests + every paper number against its artifact (no data needed)"
+	@echo "make verify          — 335 tests + every paper number against its artifact (no data needed)"
 	@echo "make data-check      — are the traces present and the right length?"
 	@echo "make reproduce-fast  — regenerate the central claims from the Mooncake traces (about 2.5 h or less, mostly single-threaded)"
 	@echo "make reproduce-full  — the above plus the LRB hyperparameter sweep (~6 h)"
