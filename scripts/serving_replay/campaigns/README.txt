@@ -46,3 +46,16 @@ Campaign 5 (notebook BW, criterion written 2026-12-25 before any run): blocking 
               0.2x and 0.35x this gives six rates per cell. No pass or fail is attached: the sweep is reported
               as store-all minus store-none against the offered rate, with the achieved rate and the client's
               send lag, and "near saturation" is then stated as a position on that curve.
+
+Campaign 5 as run (notebook BW, "the host changed", 2026-12-27): after its first run the A6000's GPU was taken
+by other jobs for longer than the submission allowed, and the campaign moved to the A100 host before any other
+run. Nothing above changes except the host and what follows from it.
+  campaign5_a100.sh        the launcher as run: one A100 of four, runs in series, the GPU tier held at the
+                           A6000's 4,562 KV blocks (STOA_GPU_BLOCKS), the load gate at 64 (half the cores, as 20
+                           was), and the sampler also counting processes on the GPU (a second one excludes a run)
+  campaign5_a100_runs.txt  campaign5_runs.txt line for line with every rate multiplied by k, and the A6000 rate
+                           kept as a seventh column. k comes from the calibration rule written before the
+                           calibration ran: the rate at which this host's no-connector calibration median is as
+                           many times its value at 0.05x as the A6000's was at 0.35x (4.64), over 0.35.
+  ../../run_blocking_toggle.py  collects the runs and applies the readings above as written; "0.35x" and "0.2x"
+                           there mean the mapped rates. Results are not pooled with campaigns 1-4.

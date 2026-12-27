@@ -18,6 +18,7 @@ STOA_BLOCKSTORE lines (cumulative, every 100 steps) report, over steps that subm
   fwd_ms   time to synchronize the current stream, i.e. the forward work of the step; a step pays it in
            the stock connector too (before sampling), so it is not added delay
   save_ms  time from submitting the copies to the end of the save-stream synchronize: the added delay
+  reqs     requests the scheduler has looked up so far (scheduler and model runner share one process here)
 """
 import time
 
@@ -51,5 +52,7 @@ class BlockingStoreOffloadingConnector(OffloadingConnector):
             _block["fwd_ms"] += 1e3 * (t1 - t0)
             _block["save_ms"] += 1e3 * (t2 - t1)
         if _block["steps"] % 100 == 0:
+            # reqs: requests the scheduler has looked up so far, so a reader can drop the warm-up's share
             print(f"STOA_BLOCKSTORE steps={_block['steps']} waits={_block['waits']} store_reqs={_block['store_reqs']} "
-                  f"fwd_ms={_block['fwd_ms']:.1f} save_ms={_block['save_ms']:.1f}", flush=True)
+                  f"fwd_ms={_block['fwd_ms']:.1f} save_ms={_block['save_ms']:.1f} "
+                  f"reqs={len(skipstore_connector._hits)}", flush=True)

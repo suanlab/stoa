@@ -50,6 +50,8 @@ OFFHIT = re.compile(r"STOA_HITS reqs=\d+ measured_reqs=(\d+) measured_tokens=(\d
 SKIP = re.compile(r"STOA_SKIPSTORE calls=\d+ store_jobs=\d+ stored_gpu_blocks=(\d+) skipped_reqs=\d+")
 STATIC = re.compile(r"STOA_STATIC stored=(\d+) skipped_full=(\d+) admitted_known=(\d+)")
 CLIENT_BM = "e43f13494e7dac4925debc8ed6739356797661125b2d8553fc4dac396de78b2f"
+# run_one.sh as campaign 4 ran it (git 00f2887); campaign 5 added a connector case and a block-count setting
+RUN_ONE_C4 = "47104bd7f74d2e902038aa319343c36170aee98bdafd87eb2b3f66f56ab503ed"
 HARNESS_C4 = ("client.py", "skipstore_connector.py", "staticstore_connector.py", "plan_static.py", "run_one.sh",
               "campaigns/campaign4.sh", "campaigns/campaign4_runs.txt")
 HARNESS = ("client.py", "skipstore_connector.py", "make_workload.py", "client_sgl.py")
@@ -82,7 +84,7 @@ def parse_run(stem: Path, warm: int) -> dict:
                                 "tokens": sum(n for n, _ in stores)}
         run["hits"] = {"reqs": len(meas), "tokens": sum(m[0] for m in meas),
                        "gpu_hit": sum(m[1] - m[2] for m in meas), "host_hit": sum(max(m[2], 0) for m in meas)}
-    elif conn in ("offload", "offstatic"):
+    elif conn in ("offload", "offblock", "offstatic"):  # offblock: run_blocking_toggle.py
         n, tok, g, h = map(int, OFFHIT.findall(log)[-1])
         run["hits"] = {"reqs": n, "tokens": tok, "gpu_hit": g, "host_hit": h}
         run["offload_stored_gpu_blocks"] = int(SKIP.findall(log)[-1])
@@ -185,7 +187,7 @@ def collect(d: Path) -> None:
     c4_harness, c4_plans = None, None
     if c4.exists():
         assert (c4 / "runs.txt").read_bytes() == (here / "campaigns" / "campaign4_runs.txt").read_bytes()
-        c4_harness = {n: sha256(here / n) for n in HARNESS_C4}
+        c4_harness = {n: RUN_ONE_C4 if n == "run_one.sh" else sha256(here / n) for n in HARNESS_C4}
         c4_plans = plan_composition(c4)
         # load.txt: "N CAP CONN POLICY blockB start EPOCH L1 L5 L15" before a run, "N end EPOCH L1 L5 L15" after;
         # load_trace.txt: "EPOCH L1 L5 L15 GPU1_MIB" every 30 s. Registered exclusion rule (notebook BR): a run is

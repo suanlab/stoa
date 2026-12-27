@@ -3668,9 +3668,36 @@ readings fixed on 12-25. What differs, each decided before any connector run on 
   significant figures. The A6000's ratios at 0.1x and 0.2x (1.13 and 1.88) are reported beside the A100's
   at 0.1k and 0.2k as a check, and decide nothing.
 - *Exclusion.* The sampler also records the number of processes on the GPU; a run is excluded if any sample
-  during it shows a load above 20 or a second process on the GPU.
+  during it shows a second process on the GPU or a load above the gate's threshold.
+- *The gate's load threshold* (changed 12-27, after the first version of this paragraph and before any
+  connector run on this host). 20 was half of the A6000 host's 40 cores. This host has 128; other jobs of
+  the same account started on two of its other GPUs while the environment was being built and put the load
+  near 18, at which a threshold of 20 would stall the campaign as it did on the A6000. The threshold here is
+  64, the same half of the cores, for the gate and for the exclusion rule.
+- *Environment.* The package index was not reachable reliably from this host, so the environment is the
+  A6000 environment's `site-packages` copied file for file under the same Python (3.10.12); `pip freeze`
+  is identical. The blocking connector's report line gained a count of requests seen (so that the warm-up's
+  share of the save time can be dropped); it changes no behaviour and is the sha256 in the artifact.
 - *No pooling.* These runs are not pooled with campaigns 1-4 (A6000). The paper's contrast between the two
   connectors is restated from this campaign's own cells, as the 12-25 text already says; the A6000 numbers
   remain as the earlier measurement on another host.
 The serial smoke run is repeated on this host before the campaign and must again show waits and a save
 time that is not negligible, with the store jobs and blocks of the non-blocking run.
+
+**Calibration and smoke on the A100 (2026-12-27, before any campaign run there).** Median time to first
+token of the calibration, no connector, 4,562 blocks (11 of 11 servers reported that count):
+59.3 / 63.7 / 81.9 / 156.0 / 379.9 / 1,017 / 8,397 / 19,035 / 26,018 ms at
+0.05 / 0.1 / 0.2 / 0.35 / 0.5 / 0.7 / 1.0 / 1.4 / 2.0x (the 0.7x run lost one request to a client error).
+As multiples of the 0.05x value: 1.07, 1.38, 2.63, 6.41, 17.2, ... The target 4.64 falls between 0.35x and
+0.5x; the rule gives r = 0.439 and k = 1.2553, so **k = 1.3**. The campaign's rates are 0.455x and 0.26x
+for the A6000's 0.35x and 0.2x, and 0.13 / 0.195 / 0.3575 / 0.5525x for the sweep
+(`campaigns/campaign5_a100_runs.txt`, the A6000 rate kept as a seventh column). The check that decides
+nothing: the A6000's multiples at 0.1x and 0.2x were 1.13 and 1.88; this host's ladder has no point at 0.13x
+or 0.26x, and its neighbours are 1.07 at 0.1x, 1.38 at 0.2x and 2.63 at 0.35x. An A100 is about twice as
+fast unloaded (59 against 122 ms) but its knee is only 1.3 times further out on this slice.
+Smoke, the 300-request slice at 1.0x with a 40 GB host tier: the stock connector, wall time 71.8 s, median
+8.50 s; the serial blocking connector, 81.4 s and 14.96 s, with 502 waits and 12.7 s of save time over
+1,432 store jobs and 37,550 GPU blocks, the counts the same connector reported on the A6000. The stock
+run's last counter line reads 1,420 jobs and 37,539 blocks: the two servers batch steps differently, and
+the line is printed every 100 scheduler calls, so the two totals are close and not identical. Host-tier
+hit tokens are 9,312 in both.
