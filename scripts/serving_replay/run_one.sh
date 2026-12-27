@@ -20,6 +20,8 @@ export HF_HOME=$STOA_HF HF_HUB_OFFLINE=1
 export CUDA_VISIBLE_DEVICES=$GPU PYTHONPATH=$HERE${PYTHONPATH:+:$PYTHONPATH}
 ARGS=(serve "$MODEL" --served-model-name m --port "$PORT" --gpu-memory-utilization "$GPU_UTIL"
       --max-model-len 24576 --dtype bfloat16 --seed 0 --disable-log-requests)
+# on a GPU of another size, hold the GPU tier at a stated block count instead of a memory fraction (notebook BW)
+[ -n "${STOA_GPU_BLOCKS:-}" ] && ARGS+=(--num-gpu-blocks-override "$STOA_GPU_BLOCKS")
 case $CONN in
   none) ;;
   lmcache)

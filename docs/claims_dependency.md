@@ -3642,3 +3642,35 @@ version that runs in campaign 5 waits for the forward work, then submits the cop
 On the same slice: 16.4 s of save wait over 1,432 store jobs and 37,550 GPU blocks (the same jobs and
 blocks, and the same hit counts, as the first version), wall time 131 s against 115 s. The readings fixed
 on 12-25 are unchanged; the change was made before any campaign run and is the file's sha256 in the artifact.
+
+**The host changed after one run (2026-12-27).** The launcher started on the A6000 host at 08:12. Its first
+run (LMCache, store-none) finished at 08:23; four minutes later other jobs of the same account took GPU 1
+(a queue of 720 fine-tuning jobs that places a job on any GPU with 16 GB free) and the launcher's gate never
+opened again. We stopped the launcher by its PID after four hours. The queue would outlast the submission
+date, and it can place a job beside a running server, which the gate does not guard against. That one run
+stays in the artifact's raw data and is not used.
+
+Campaign 5 runs instead on the A100 host of §BE (4x A100 80 GB, EPYC 7513), whose GPUs were idle: one GPU,
+runs in series, the same launcher gate. What is the same: the harness files by sha256, the model files by
+sha256, the Python environment rebuilt from the A6000 environment's `pip freeze` (vLLM 0.11.0, LMCache
+0.3.9, torch 2.8.0), the trace slice, the host-tier size, the run list's cells, blocks and order, and the
+readings fixed on 12-25. What differs, each decided before any connector run on this host:
+- *GPU tier.* 0.53 of 48 GB gave 4,562 or 4,572 KV blocks on the A6000 (99 runs: 61 and 38). On an 80 GB
+  card a memory fraction would give several times that, fewer evictions and fewer stores. `run_one.sh` takes
+  `STOA_GPU_BLOCKS` and passes vLLM's `--num-gpu-blocks-override`; the campaign sets 4,562.
+- *Load.* 0.35x and 0.2x of the trace's arrival rate were chosen against the A6000's saturation; the same
+  rates on a faster card are a lighter load, and a null there could be only that. Rule: rerun the A6000's
+  calibration (the 300-request smoke slice, no connector, 4,562 blocks) on a ladder of rates
+  {0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0}. The A6000's median time to first token at 0.35x was 4.64
+  times its value at 0.05x (567.4 against 122.3 ms). Find the rate r at which the A100's median is 4.64
+  times its own value at 0.05x, interpolating linearly in the logarithm of both between the two ladder
+  points that bracket it. Every rate in the run list is multiplied by k = r / 0.35, rounded to two
+  significant figures. The A6000's ratios at 0.1x and 0.2x (1.13 and 1.88) are reported beside the A100's
+  at 0.1k and 0.2k as a check, and decide nothing.
+- *Exclusion.* The sampler also records the number of processes on the GPU; a run is excluded if any sample
+  during it shows a load above 20 or a second process on the GPU.
+- *No pooling.* These runs are not pooled with campaigns 1-4 (A6000). The paper's contrast between the two
+  connectors is restated from this campaign's own cells, as the 12-25 text already says; the A6000 numbers
+  remain as the earlier measurement on another host.
+The serial smoke run is repeated on this host before the campaign and must again show waits and a save
+time that is not negligible, with the store jobs and blocks of the non-blocking run.
