@@ -45,8 +45,8 @@ a store costs a request. The short version:
 - **The write path decides whether admission matters.** Replayed into vLLM on one RTX A6000, storing every
   block changes median time to first token near saturation by −3.2% over storing none, within run-to-run
   spread, when the save is asynchronous (vLLM's offloading connector), and raises it by 52.2% when that
-  connector is changed only to wait for each save; LMCache, which blocks, pays 31.4% there and 72.4% on a
-  second host (`run_blocking_toggle.py`, §BW). Where
+  connector is changed only to run each save after its step and wait for it; LMCache, which blocks, pays
+  31.4% there and 72.4% on an RTX A6000 (`run_blocking_toggle.py`, §BW). Where
   admission leaves host hits unchanged, a clairvoyant admission rule is 31.1% faster through LMCache and
   within 0.3% through the asynchronous connector. The additive store price is wrong both ways. In SGLang, a write rule documented to
   store a block on its second access stores every request that decodes a second token, and storing at a request's completion rather than at

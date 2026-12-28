@@ -1,5 +1,5 @@
 {
-  "pdf": "bb59a812580dd4727539ee326909bf0997eac46613c8da8383349037f374d39c",
+  "pdf": "402057e05c1591601bca6a7c9af1fcb870dfdec4920fa8b7b37de4f9242ed716",
   "sources": {
     "../docs/references.bib": "eda2241b2de2d5b928c5b69e4b6cf23a21f55f2b8cad4f50ffe8d886b5c16c22",
     "ACM-Reference-Format.bst": "0590db3b8d255a3af91982ab710f3ace5fcaa52434020c9af8a4f141b00b68f3",
@@ -19,12 +19,12 @@
     "figs/fig_sequential.pdf": "271b849d4e46ea2911eecba5ad5713610b959f5264e359ce5b66ed861397648c",
     "figs/fig_tier_ablation.pdf": "0f65332c927650cbf531f1d522dcdea453e8b70007d75341f61d29fcf0d18ae7",
     "figs/fig_ties.pdf": "6d2fed2e9393a6e810e23526c53e597acc9010a9f6d69d76654ff1396168ee45",
-    "main.tex": "cc133f19030e2d1c2771a5b9809791304558a107c48158cadd6be4b8bc7fd124",
+    "main.tex": "22919930fb3edadeb025aa17f13dd350cf285ff5cbdf7c78d05db93652ef0c2b",
     "pvldb.sty": "52ad3948f3231b31d2ac90f470c1759e7f96add7b577ec4e267dfbdc87fc4eb2",
-    "sections/01_introduction.tex": "283fe5c540f2b892f7bb61265ab00b1c0e04fa0e8d7e48852654b37e46578590",
+    "sections/01_introduction.tex": "62fec037efdc57f1ad77f0b2510a403bb6d072a305ef1b450292fdb5345a56ef",
     "sections/02_background.tex": "575f37710418d96502417b48adfa526437b8c82919b04827c007b5637778c792",
     "sections/03_definitions.tex": "44017b229490b87052707f47f30ba00ddc8f1cce64c66c5749c54492a13013d2",
-    "sections/04_workloads.tex": "f8820502706b8464255a57bdc69efa3eb629bc0e611b380ef665a4d10275a06d",
+    "sections/04_workloads.tex": "35a87b9f61a55290f15592238215bb38de371d16ca41297bd7dcf3c8acbcf31c",
     "sections/05a_evidence.tex": "6844df7411dce332a47df665c4a428914b57d39c1cd25a5aa22d697dad1dfc2c",
     "sections/05b1_arrival.tex": "3d6695b1237520cd60373ed80caef66bfae0d3c117ad884b8b1f1f29608bdea7",
     "sections/05b2_online.tex": "8edb5abddb0d801a610eb0512f3bbf312802af1c115f5b7ce4fab24c391e0dc7",
@@ -32,7 +32,7 @@
     "sections/05f_serving.tex": "84cbf659759edfd69f59cb2a21f257447e023de956057679021bec5cc03d7c4a",
     "sections/05g_why.tex": "abc42989c053a2fd1ff7a2d935951593a7bcf21959619432ae032d3a0b91088f",
     "sections/05h_matching.tex": "49905df9163a37331b504d0f4e91183f968a2d58518030cb9ba8c66c5ce88843",
-    "sections/05i_contract.tex": "569da12f0b4fe872aef7ca75e9270b08eea65ffbdc5f0d16ce025329404dbfde",
+    "sections/05i_contract.tex": "4c64af211a9bb2773bfd91b30cbb30d72fb4c430eeec694443220ac3326dd205",
     "sections/06_lessons.tex": "2f4c868cb489d69a13352beb66466d087284bf83f8875ef2493eb54cdb2037b2",
     "sections/07_limits.tex": "ca41d484e92017b86ce52685a402353e30f5c17e67254cda8fc0e369ed09cdd0",
     "sections/08_conclusion.tex": "3c87ee3a0677144d2a0a319215c79a8dba52e2f222ff06c5b1d2b13561e152a9"

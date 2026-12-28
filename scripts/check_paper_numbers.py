@@ -1030,7 +1030,6 @@ if _wc:
     _letters = re.findall(r"fig:conventions\}([a-c])", "".join(open(os.path.join(ROOT, "paper", "sections", f)).read()
                           for f in sorted(os.listdir(os.path.join(ROOT, "paper", "sections")))))
     assert sorted(_letters) == ["b", "b", "c"], f"an unchecked Figure 1 panel reference: {_letters}"
-    claim("intro: the A6000's blocking rise", f"pays 31.4\\% there and {_upp:.1f}\\% on a second host", "", "write_contract_a6000")
     assert abs(_uoff) < 5
     _up2 = _ws["store_all_minus_store_none"]["lmcache@0.2"]["pct"]
     _nc = _p50(S1, "none", "store-all", 0.35)
@@ -1256,11 +1255,13 @@ if _bt:
     assert abs(_ro["ms"]) < _ro["larger_range_ms"] and _rl["ms"] > _rl["larger_range_ms"]
     claim("abstract: the toggle", f"changes median time to first token by ${_ro['pct']:.1f}$\\%,\nwithin the spread of "
           f"repeated runs, through vLLM's asynchronous connector, and raises it by {_rb['pct']:.1f}\\% when the one\n"
-          f"change is that the connector waits for each save; LMCache, which blocks, pays {_rl['pct']:.1f}\\%", "", _A)
+          f"change is that each save runs after its step and the step waits for it; LMCache, which blocks, pays "
+          f"{_rl['pct']:.1f}\\%", "", _A)
     claim("intro: the toggle", f"storing every block changes median time to first token by\n${_ro['pct']:.1f}$\\% over "
           f"storing none, within the spread of repeated runs", _ro["pct"], _A)
-    claim("intro: the toggle's rise", f"raises it by {_rb['pct']:.1f}\\% when that connector is changed only to wait for "
-          f"each save; LMCache, which\nblocks, pays {_rl['pct']:.1f}\\% there", "", _A)
+    claim("intro: the toggle's rise", f"raises it by {_rb['pct']:.1f}\\% when that connector is changed only to run each save "
+          f"after its step and wait for it; LMCache, which\nblocks, pays {_rl['pct']:.1f}\\% there and {_upp:.1f}\\% on an "
+          "RTX A6000", "", _A)
     _v = _br["validity"]
     assert _v["min_waits"] > 0 and all(r["blocking"]["waits"] == 0 for r in _bt["runs"].values()
                                        if r["connector"] == "offblock" and r["policy"] == "store-none")
