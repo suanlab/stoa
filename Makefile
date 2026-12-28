@@ -22,7 +22,7 @@ SHELL := /bin/bash
 .PHONY: reproduce-external reproduce-prefixsim reproduce-cori help verify reproduce-fast reproduce-full reproduce-llm figures paper clean data-check
 
 help:
-	@echo "make verify          — 335 tests + every paper number against its artifact (no data needed)"
+	@echo "make verify          — 336 tests + every paper number against its artifact (no data needed)"
 	@echo "make data-check      — are the traces present and the right length?"
 	@echo "make reproduce-fast  — regenerate the central claims from the Mooncake traces (about 2.5 h or less, mostly single-threaded)"
 	@echo "make reproduce-full  — the above plus the LRB hyperparameter sweep (~6 h)"
@@ -83,6 +83,7 @@ reproduce-fast: data-check
 	$(PY) scripts/run_baseline_fairness.py     # seeds, bounded-ghost LFU, sketch W-TinyLFU (~3 min)
 	$(PY) scripts/run_serving_tiers.py        # summary from the committed raw serving runs; no GPU needed
 	$(PY) scripts/run_write_contract.py       # summary from the committed raw replay runs (A6000); no GPU needed
+	$(PY) scripts/run_blocking_toggle.py      # summary from the committed campaign-5 runs (A100); no GPU needed
 	$(PY) scripts/run_measured_table.py
 	$(PY) scripts/run_irm_departure.py
 	$(PY) scripts/run_age_rules.py

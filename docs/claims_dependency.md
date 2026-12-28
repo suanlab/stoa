@@ -3701,3 +3701,68 @@ Smoke, the 300-request slice at 1.0x with a 40 GB host tier: the stock connector
 run's last counter line reads 1,420 jobs and 37,539 blocks: the two servers batch steps differently, and
 the line is printed every 100 scheduler calls, so the two totals are close and not identical. Host-tier
 hit tokens are 9,312 in both.
+
+**Result (collected 2026-12-28; `experiments/blocking_toggle_a100.json`, `scripts/run_blocking_toggle.py`).**
+The 85 runs ran from 12-27 13:35 to 12-28 23:10 on one A100 with the other three idle. No run is excluded:
+the highest 1-minute load sampled during a run is 19.8 (limit 64), no sample shows a second process on the
+GPU, and all 85 servers report 4,562 GPU blocks (the collector asserts it, and that every rate is k times its
+A6000 rate). Eighteen requests in seventeen runs failed at the connection (server disconnected, or the request
+body could not be written), at scattered request numbers, two of them in the warm-up, at most two in a run
+and in no one cell more than four over its five runs; a failed request has no time to first token and is left
+out of its run's median.
+
+Readings at the mapped 0.35x (0.455x here), five runs per cell, upper median of time to first token, mean over
+runs with the spread of the runs' medians:
+
+| connector | store-none | store-all | store-all over store-none |
+|---|---|---|---|
+| vLLM offloading (asynchronous) | 552.0 ms (spread 22.2) | 534.4 (34.0) | -17.6 ms, -3.2% |
+| the same with a blocking save | 548.0 (45.6) | 833.8 (68.2) | +285.8 ms, +52.2% |
+| LMCache | 536.7 (44.6) | 705.4 (116.4) | +168.7 ms, +31.4% |
+
+- *Validity holds.* With nothing to store the blocking connector's median is 4.0 ms from the stock
+  connector's, inside both cells' spreads, and it reports no wait and no save time; with store-all it reports
+  2,136 to 2,234 waits over the 800 measured requests.
+- *Dose.* The blocking connector's saves take 40.0 ms per measured request, LMCache's stores 28.0
+  (ratio 1.43). The two are read from different instruments (a synchronized timer around the save here,
+  LMCache's own store log there).
+- *Isolated.* 285.8 ms is more than the larger spread (68.2 ms). Blocking alone, in a connector that is
+  otherwise unchanged, raises median time to first token by 52.2% (39.3% by the mean; LMCache 25.2%, stock
+  -3.9%). Per millisecond of dose the rise is 7.15 ms for the blocking connector and 6.03 for LMCache.
+- What this does not show: that blocking is the whole of LMCache's rise. The dose here is larger than
+  LMCache's, the instruments differ, and LMCache differs from the stock connector in other ways (its host
+  hits are 1.7% of prompt tokens against 1.9%). It shows that blocking suffices to produce a rise of that
+  size per millisecond stored.
+- *The contrast restated from this campaign's cells* is +31.4% (LMCache) against -3.2% (stock), not the
+  A6000's 72.4% against -2.8%. Sign and order agree; the size does not, and the sweep says why it need not:
+  the rise is steep in load around this point.
+
+Sweep (descriptive, two runs per cell except 0.2x with three and 0.35x with five; the blocking connector's
+store-all is set against the stock connector's store-none outside 0.35x, where its own store-none was not run):
+
+| A6000 rate (here) | requests/s | LMCache rise | per ms of dose | blocking rise | per ms of dose | stock |
+|---|---|---|---|---|---|---|
+| 0.1x (0.13x) | 0.76 | +21.8 ms, 24.4% | 0.65 | +24.0 ms, 26.9% | 0.55 | -1.7% |
+| 0.15x (0.195x) | 1.14 | +21.1, 18.8% | 0.76 | +45.8, 40.6% | 1.06 | -2.0% |
+| 0.2x (0.26x) | 1.52 | +24.9, 15.4% | 0.85 | +36.5, 22.7% | 0.90 | -7.2% |
+| 0.275x (0.3575x) | 2.08 | +111.2, 35.4% | 3.35 | +112.6, 36.4% | 2.82 | -14.4% |
+| 0.35x (0.455x) | 2.65 | +168.7, 31.4% | 6.03 | +281.8, 51.1% | 7.05 | -3.2% |
+| 0.425x (0.5525x) | 3.2 | +1,995, 191.7% | 60.5 | +2,855, 223.8% | 66.1 | -18.9% |
+
+Up to 0.2x a blocking store costs the median request about what the store takes (0.55 to 1.06 times); the
+additive price is roughly right there. Past it the cost per millisecond stored climbs to 3, 6-7 and 60-66
+times: the excess is queueing, and "near saturation" for the 0.35x cells means the part of this curve where
+one more step of load multiplies the cost by ten. Both blocking connectors follow the same curve per
+millisecond. The stock connector's store-all is at or below its store-none at every rate (it gains host
+hits, 1.9% of tokens); its differences at 0.275x and 0.425x are inside the spread of two runs and nothing is
+read from them. The client sent on schedule in every run (largest send lag 11 ms); requests per second above
+is the 1,200 requests over the client's wall time, and at 0.425x the blocking cells finish later (3.14 to
+3.18 against 3.22).
+
+Two faults of the collector, found on collection and before any number was reported. (1) The A100 launcher
+writes the A6000 rate into each start line of `load.txt`, eleven fields where the parser expected ten; the
+collector stopped with a KeyError and produced nothing. It now finds the fields from the word "start"
+(`load_marks`, with a test for both launchers' lines). (2) The achieved rate was computed from the launcher's
+start and end marks, which include the server's start-up, so it read 2.1 to 2.25 requests/s at 0.35x and
+differed between connectors by their start-up time. It is now the client's own wall time (`wall_s`; the
+launcher's is kept as `launcher_wall_s`), and the rate is the same in every cell below 0.425x.

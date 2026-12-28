@@ -56,9 +56,9 @@ what they report. \emph{Matching rule:} vLLM and SGLang reuse a cached block onl
 whole prefix. An eviction study's simulator counts every cached block; counted as
 the engines match, its compute-aware policy's 10.4-point gain over LRU at the smallest cache becomes a
 19.6-point loss. \emph{Write path:} inside vLLM near saturation with a
-crowded host tier, storing every block rather than none raises median time to first token by 72.4\% through
-LMCache, which blocks on each save, and changes it by $-2.8$\%, within the spread of repeated runs, through
-vLLM's asynchronous connector; the connectors differ in more than blocking. \emph{Tie rule:} a clairvoyant split-time reference gives blocks that are
+crowded host tier, storing every block rather than none changes median time to first token by $-3.2$\%,
+within the spread of repeated runs, through vLLM's asynchronous connector, and raises it by 52.2\% when the one
+change is that the connector waits for each save; LMCache, which blocks, pays 31.4\%. \emph{Tie rule:} a clairvoyant split-time reference gives blocks that are
 never read again, 92.8\% and 95.0\% of those seen on two Mooncake traces, the same zero belief as blocks not
 yet created. Placing them first, as our own earlier harness did, is a dominated choice, yet with
 a multi-node fast tier it moves the reference from 77.8\% and 76.2\% of a hindsight oracle's advantage to

@@ -11,8 +11,7 @@ A 120\,GB host tier is large enough that storing everything and the oracle reach
 traceA; at 40\,GB storing everything crowds the tier. Before the runs we predicted that the oracle would lower
 median time to first token (TTFT; the upper median, the 201st of 400) by at least the store time it removes when the store blocks, more so under
 heavier load, and by under 5\% when it does not unless the tier's hits change. The cells quoted were run three to five
-times in a shuffled order (\Cref{fig:contract}). The two write paths are two connectors, which differ in more than
-blocking; we did not switch blocking within one.
+times in a shuffled order (\Cref{fig:contract}).
 
 \begin{figure}[t]
   \centering
@@ -37,10 +36,23 @@ store time an additive bill charges, the blocking path pays 12 to 27 times as mu
 tokens lowers TTFT by 4.7\% on the blocking path and raises it by 6.0\% on the asynchronous one; by tokens, the
 deployable rules we tried store nearly everything or nearly nothing. Medians can move more than means when
 they fall between short and long prompts; under the mean every comparison keeps its sign, and the blocking
-multiples near saturation are 11 to 28. The write path is one more convention an evaluation fixes; between these
-connectors it decided whether admission matters. Per 512-token block this host stores in 8.3\,ms, loads from host memory in
+multiples near saturation are 11 to 28. Per 512-token block this host stores in 8.3\,ms, loads from host memory in
 5.5 and recomputes in 73.1, so under the additive price storing a new block pays above a 12.5\% chance that
 it is read again.
+
+\paragraph{Blocking alone} The two write paths above are two connectors, which differ in more than blocking. We
+changed one thing in vLLM's offloading connector, so that the step submitting a save waits for it, and reran the
+40\,GB cells with all three connectors on a second host: one A100 80\,GB, its GPU tier held at the A6000's
+4{,}562 blocks and every rate multiplied by 1.3, the factor at which a calibration without a connector is
+inflated as on the A6000. That rule and the readings were fixed before the runs, five per cell in shuffled blocks;
+nothing is pooled with the A6000. With nothing to store, the changed connector matches the original (548.0
+against 552.0\,ms, inside both cells' spreads) and never waits. Storing everything raises its median TTFT by
+52.2\% (285.8\,ms; the larger spread over runs is 68.2), LMCache's by 31.4\% and the original's by $-3.2$\%:
+blocking alone suffices. Its saves take 40.0\,ms per request and LMCache's stores 28.0, so a millisecond stored
+costs the median request 7.2 and 6.0\,ms. Over six loads (two to five runs per cell; away from 0.35$\times$, set against the original's store-none) that cost is 0.6--1.1\,ms up to 0.2$\times$, where an
+additive price is about right, 2.8--3.4 at 0.275$\times$ and 60--66 at 0.425$\times$. ``Near saturation'' is
+where one step of load multiplies it tenfold, which is why 31.4\% here and 72.4\% on the A6000 need not agree. We do
+not claim that blocking is all of LMCache's rise: the two doses differ and come from different instruments.
 
 \paragraph{A second engine} SGLang 0.5.10's hierarchical cache fixes its write path per server: write-through
 stores each new block asynchronously when it is created, write-back stores a block, blocking, when it leaves the

@@ -1000,9 +1000,6 @@ if _wc:
     _sm_early = lambda v: f"${v:.1f}$" if v < 0 else f"{v:.1f}"                        # noqa: E731
     _upp = _ws["pooled"]["all_vs_none/traceA1200/40/lmcache@0.35"]["pct"]
     _uoff = _ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"]
-    claim("abstract: near saturation", f"storing every block rather than none raises median time to first token by "
-          f"{_upp:.1f}\\% through\nLMCache, which blocks on each save, and changes it by ${_uoff:.1f}$\\%, within the "
-          "spread of repeated runs", "", "write_contract_a6000")
     # means beside the medians (pooled over each cell's runs)
     def _cm(wl, gb, conn, pol):
         c = [x for x in _ws["cells"] if (x["workload"], x["host_gb"], x["connector"], x["policy"], x["speed"])
@@ -1026,12 +1023,6 @@ if _wc:
     assert len(_sp) == 2 and all(len(v) == 5 for v in _sp)
     assert all(100 * (max(v) - min(v)) / (sum(v) / 5) > abs(_ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"])
                for v in _sp), "the asynchronous change is not within the run-to-run spread"
-    _async = _ws["pooled"]["all_vs_none/traceA1200/40/offload@0.35"]["pct"]
-    # the sign is part of the claim: the introduction once dropped it while the abstract kept it
-    claim("intro: within the spread (signed)", f"and changes it by ${_async:.1f}$\\%, within the spread\nof repeated runs",
-          _async, "write_contract_a6000")
-    claim("abstract: asynchronous change (signed)", f"changes it by ${_async:.1f}$\\%, within the spread of repeated runs",
-          _async, "write_contract_a6000")
     # Figure 1's panels are (a) matching, (b) write path, (c) tie rule; a reordering once left the letters behind
     claim("Figure 1 panel: write path in Section 3", "connector's write path (\\Cref{fig:conventions}b), and under load", "", "fig_conventions")
     claim("Figure 1 panel: write path in Section 6", "connector's write path (\\Cref{fig:conventions}b): LMCache", "", "fig_conventions")
@@ -1039,8 +1030,8 @@ if _wc:
     _letters = re.findall(r"fig:conventions\}([a-c])", "".join(open(os.path.join(ROOT, "paper", "sections", f)).read()
                           for f in sorted(os.listdir(os.path.join(ROOT, "paper", "sections")))))
     assert sorted(_letters) == ["b", "b", "c"], f"an unchecked Figure 1 panel reference: {_letters}"
-    claim("intro: near saturation", f"storing\nevery block raises median time to first token by {_upp:.1f}\\% over storing "
-          "none when the store blocks the step", "", "write_contract_a6000")
+    claim("intro: the A6000's blocking rise", f"pays 31.4\\% there and {_upp:.1f}\\% on a second host", "", "write_contract_a6000")
+    assert abs(_uoff) < 5
     _up2 = _ws["store_all_minus_store_none"]["lmcache@0.2"]["pct"]
     _nc = _p50(S1, "none", "store-all", 0.35)
     assert _down < _ws["replicates"]["rerun_moves_pct"][1], "the paper says the async difference is within the rerun spread"
@@ -1060,8 +1051,8 @@ if _wc:
     _async = max(abs(_g(S2, "offload", s)) for s in (0.35, 0.2))
     _po = _ws["pooled"]
     claim("intro: clairvoyant rule", f"a clairvoyant\nadmission rule is {-_po['oracle_vs_all/traceA600/120/lmcache@0.35']['pct']:.1f}"
-          f"\\% faster on the first path and within {abs(_po['oracle_vs_all/traceA600/120/offload@0.35']['pct']):.1f}\\% on the "
-          "second", "", "write_contract_a6000")
+          f"\\% faster through LMCache and within {abs(_po['oracle_vs_all/traceA600/120/offload@0.35']['pct']):.1f}\\% through "
+          "the asynchronous connector", "", "write_contract_a6000")
     _d = lambda st, c, s: _p50(st, c, "store-all", s) - _p50(st, c, "oracle", s)          # noqa: E731
     _sav = _st(S2, "store-all", 0.35) - _st(S2, "oracle", 0.35)
     _add = _p50(S1, "lmcache", "store-all", 0.35) - _p50(S1, "lmcache", "store-none", 0.35)
@@ -1249,6 +1240,56 @@ if _pm:
     _drop = lambda a: max(_cs(t, K16, a, False) - _cs(t, K16, a, True) for t in ("freeinference", "chutes"))
     claim("limits: ARC and S3-FIFO", f"costs ARC at most {_drop('arc'):.1f} point and S3-FIFO {_drop('s3fifo'):.1f} at the "
           "tightest cache", "", "prefixsim_matching")
+
+# --- blocking toggled within one connector (section 6.2; notebook BW) -----------------------------------------
+_bt = load("blocking_toggle_a100.json")
+if _bt:
+    print("\nblocking toggled within one connector (blocking_toggle_a100.json)")
+    _bs = _bt["summary"]
+    _br = _bs["readings"]
+    _A = "blocking_toggle_a100"
+    assert _br["reading"] == "isolated" and _br["validity"]["holds"] and not _bs["excluded_runs"] and not _bt["failed_runs"]
+    assert len(_bt["runs"]) == 85 and {r["gpu_blocks"] for r in _bt["runs"].values()} == {4562}
+    _ro, _rb, _rl = (_br["rise"][c] for c in ("offload", "offblock", "lmcache"))
+    assert _ro["runs"] == _rb["runs"] == _rl["runs"] == [5, 5]
+    # "within the spread of repeated runs": the stock connector's change is inside the larger of its cells' ranges
+    assert abs(_ro["ms"]) < _ro["larger_range_ms"] and _rl["ms"] > _rl["larger_range_ms"]
+    claim("abstract: the toggle", f"changes median time to first token by ${_ro['pct']:.1f}$\\%,\nwithin the spread of "
+          f"repeated runs, through vLLM's asynchronous connector, and raises it by {_rb['pct']:.1f}\\% when the one\n"
+          f"change is that the connector waits for each save; LMCache, which blocks, pays {_rl['pct']:.1f}\\%", "", _A)
+    claim("intro: the toggle", f"storing every block changes median time to first token by\n${_ro['pct']:.1f}$\\% over "
+          f"storing none, within the spread of repeated runs", _ro["pct"], _A)
+    claim("intro: the toggle's rise", f"raises it by {_rb['pct']:.1f}\\% when that connector is changed only to wait for "
+          f"each save; LMCache, which\nblocks, pays {_rl['pct']:.1f}\\% there", "", _A)
+    _v = _br["validity"]
+    assert _v["min_waits"] > 0 and all(r["blocking"]["waits"] == 0 for r in _bt["runs"].values()
+                                       if r["connector"] == "offblock" and r["policy"] == "store-none")
+    claim("toggle: validity", f"({_v['offblock_none_ms']['mean_p50_ms']:.1f}\nagainst "
+          f"{_v['offload_none_ms']['mean_p50_ms']:.1f}\\,ms, inside both cells' spreads) and never waits", "", _A)
+    assert _v["gap_ms"] <= min(_v["offblock_none_ms"]["range_ms"], _v["offload_none_ms"]["range_ms"])
+    claim("toggle: rises", f"{_rb['pct']:.1f}\\% ({_rb['ms']:.1f}\\,ms; the larger spread over runs is "
+          f"{_rb['larger_range_ms']:.1f}), LMCache's by {_rl['pct']:.1f}\\% and the original's by ${_ro['pct']:.1f}$\\%", "", _A)
+    _d, _pm = _br["dose_ms_per_request"], _br["rise_per_ms_of_dose"]
+    claim("toggle: dose", f"Its saves take {_d['offblock']:.1f}\\,ms per request and LMCache's stores {_d['lmcache']:.1f}, "
+          f"so a millisecond stored\ncosts the median request {_pm['offblock']:.1f} and {_pm['lmcache']:.1f}\\,ms", "", _A)
+    assert _bt["calibration"]["k"] == 1.3 and _bt["stack"]["num_gpu_blocks_override"] == 4562
+    claim("toggle: mapping", "4{,}562 blocks and every rate multiplied by 1.3", "", _A)
+    _bc = {(c["a6000_rate"], c["connector"], c["policy"]): c for c in _bs["cells"]}
+    _dose = lambda r, c: sum(_bc[(r, c, "store-all")]["store_ms_per_request"]) / _bc[(r, c, "store-all")]["runs"]  # noqa: E731
+    _sw = {x["a6000_rate"]: x for x in _bs["sweep"]}
+    assert sorted(_sw) == [0.1, 0.15, 0.2, 0.275, 0.35, 0.425]
+    assert {c["runs"] for c in _bs["cells"]} == {2, 3, 5}
+    _per = lambda r: (_sw[r]["lmcache"]["ms"] / _dose(r, "lmcache"),                    # noqa: E731
+                      _sw[r]["offblock_vs_offload_none"]["ms"] / _dose(r, "offblock"))
+    _lo = [v for r in (0.1, 0.15, 0.2) for v in _per(r)]
+    claim("toggle: sweep", f"that cost is {min(_lo):.1f}--{max(_lo):.1f}\\,ms up to 0.2$\\times$, where an\nadditive price "
+          f"is about right, {min(_per(0.275)):.1f}--{max(_per(0.275)):.1f} at 0.275$\\times$ and "
+          f"{min(_per(0.425)):.0f}--{max(_per(0.425)):.0f} at 0.425$\\times$", "", _A)
+    assert 8 < min(_per(0.425)) / max(_per(0.35)) and max(_per(0.425)) / min(_per(0.35)) < 12, "the paper says tenfold"
+    _be = [r["errors"] for r in _bt["runs"].values() if r["errors"]]
+    assert max(_be) <= 2
+    claim("toggle: lost requests", f"{len(_be)} of those {len(_bt['runs'])} runs lost one or two requests", "", _A)
+    claim("toggle: both hosts", f"{_rl['pct']:.1f}\\% here and {_upp:.1f}\\% on the A6000 need not agree", "", _A)
 
 # --- an independent implementation of the reaction policies (section 5.9; notebook BL) --------------
 _bf = load("baseline_fairness.json")

@@ -43,11 +43,12 @@ a store costs a request. The short version:
   remembers evicted blocks (8.5 at the tightest tier when it does not); LRB, S3-FIFO, SIEVE and W-TinyLFU
   do not beat it (`run_reactive_real.py`, `run_modern_baselines.py`, `run_prefixsim_audit.py`; §BB, §BL).
 - **The write path decides whether admission matters.** Replayed into vLLM on one RTX A6000, storing every
-  block raises median time to first token near saturation by 72.4% over storing none when the
-  connector blocks on the save (LMCache), and stays within run-to-run noise when the save is
-  asynchronous (vLLM's offloading connector); where
-  admission leaves host hits unchanged, a clairvoyant admission rule is 31.1% faster on the first path and
-  within 0.3% on the second. The additive store price is wrong both ways. In SGLang, a write rule documented to
+  block changes median time to first token near saturation by −3.2% over storing none, within run-to-run
+  spread, when the save is asynchronous (vLLM's offloading connector), and raises it by 52.2% when that
+  connector is changed only to wait for each save; LMCache, which blocks, pays 31.4% there and 72.4% on a
+  second host (`run_blocking_toggle.py`, §BW). Where
+  admission leaves host hits unchanged, a clairvoyant admission rule is 31.1% faster through LMCache and
+  within 0.3% through the asynchronous connector. The additive store price is wrong both ways. In SGLang, a write rule documented to
   store a block on its second access stores every request that decodes a second token, and storing at a request's completion rather than at
   its prefill lowers mean latency by 8.8% at the heavier load (median 17–23%) with the same hits (`run_write_contract.py`, `serving_replay/`, §BM).
 
@@ -63,7 +64,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt      # exact versions the paper's numbers came from, FIRST
 pip install -e . --no-deps                # then the package itself, without re-resolving them
 
-make verify                                # 335 tests (~3 min), then every paper number vs its artifact
+make verify                                # 336 tests (~3 min), then every paper number vs its artifact
 ```
 
 To regenerate the central claims rather than check them, fetch the three Mooncake traces as
@@ -89,7 +90,7 @@ claim to a command and an artifact.
 | `paper/` | LaTeX source (official PVLDB template; the ICDE version is `main_icde.tex`, an earlier PVLDB version `main_pvldb.tex`) |
 | `docs/CONVENTIONS.md` | architecture, commands, and the conventions the codebase holds itself to |
 | `docs/claims_dependency.md` | the lab notebook: every claim, what it depends on, and what was retracted |
-| `tests/` | 335 tests, most of which pin a specific defect we hit |
+| `tests/` | 336 tests, most of which pin a specific defect we hit |
 
 ## What is hand-rolled, and why it matters
 

@@ -39,7 +39,7 @@ from them on CPU. The GPU environment that produced the A100 measurements is in 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt   # every package pinned, transitive ones included
 pip install -e . --no-deps             # the package itself, without re-resolving the pins
-pytest -q                    # 335 tests, ~3 min; torch-gated tests skip cleanly without torch
+pytest -q                    # 336 tests, ~3 min; torch-gated tests skip cleanly without torch
 
 # Or, without the lock (looser, not the reference versions):
 #   pip install -e ".[dev,rl,eval,figures]"
@@ -215,6 +215,7 @@ Checking while logged in tests your own access, not a reviewer's.
 | **An independent implementation of the reaction policies** (§8.2, §BL): libCacheSim's LRU, LFU, ARC, LeCaR, CACHEUS, S3-FIFO, SIEVE, W-TinyLFU and Belady on our two Mooncake traces at our four tier sizes, inside PrefixSim, both hit counts. LRU/ARC/SIEVE agree with ours within 0.6 points of Belady; its LFU forgets counts on eviction (ours keeps them) and scores up to 14.7 lower, which changes two §8.2 comparisons at the 2% tier only | `python3 scripts/run_prefixsim_audit.py mooncake DIR` after `setup` (seconds) | `experiments/prefixsim_mooncake.json` |
 | **The tie rule in a published evaluator outside KV caching** (§7.2, §BP): Cori (IPDPS'21) at GTkernel/cori-sim@ca2ef92, unmodified, under Python 2.7 / numpy 1.16.5, on its nine bundled traces; only the order among pages with equal binned counts changes (published unstable argsort, first-touch first, last first, five random). The cut falls inside a tie in 1,885 of 1,970 over-capacity periods; slowdowns move by up to 55.0 points; the best period moves on 6 of 9 traces; the best period's runtime by up to 6.4% (the paper's headline gap is 3%) | `make reproduce-cori` (clone + ~1 h on 48 cores; a Python 2.7 with numpy); `run_cori_tie_audit.py` alone re-derives the summary | `experiments/cori_ties.json` |
 | **Store admission inside a serving stack** (§6.2, §BM): a 1,200-request slice of Alibaba traceA (400 warm-up) and a 600-request slice (200) replayed open-loop into vLLM 0.11 + DeepSeek-R1-Distill-Llama-8B on one RTX A6000 (PCIe Gen3), fresh server per run, host tier 40 or 120 GB, through LMCache 0.3.9 (store blocks the step) or vLLM's OffloadingConnector (asynchronous), with store-all / clairvoyant oracle / store-none sent per request; registered predictions held: the blocking path's oracle gain exceeds the store time it removes and grows with load, the asynchronous path's is under 5% where both rules reach the same host hit ratio (120 GB). Per-block prices on that GPU from `measure_serving_tiers.py`: store 8.3, load 5.5, recompute 73.1 ms. A second engine, SGLang 0.5.10.post1 HiCache with the same GPU pool: its three write policies; three of four registered predictions failed because `write_through_selective` counts a request's own completion as a second access; storing at completion rather than at creation lowers mean TTFT by 8.8% (median 17–23%; three runs) at 120 GB / 0.35x with equal hits | raw runs: `scripts/serving_replay/make_workload.py` (workloads from `data/bailian_qwen_traceA_blksz_16.jsonl`; digests in the artifact), then `STOA_ENV=… STOA_HF=… [SGL_ENV=… CUDA_HOME=…] scripts/serving_replay/matrix.sh {1,2,sgl,rep} DIR` on a CUDA host (~13 h); summary: `python3 scripts/run_write_contract.py [--collect DIR]` | `experiments/write_contract_a6000.json` |
+| **Blocking toggled within one connector** (§6.2 "Blocking alone", §BW): vLLM's OffloadingConnector, the same connector with a serial blocking save (`serving_replay/blockstore_connector.py`), and LMCache 0.3.9, each with store-all and store-none, on the 1,200-request traceA slice with a 40 GB host tier, on one A100 80 GB with the GPU tier held at 4,562 blocks and rates multiplied by k = 1.3 (calibration rule and readings fixed before the runs); 85 runs in ten shuffled blocks, none excluded. Storing everything changes the median time to first token by −3.2% (stock), +52.2% (blocking) and +31.4% (LMCache); a load sweep at six rates is reported per millisecond stored | the traceA slice as in the row above, then `G=<gpu> ./campaign5_a100.sh` (from `scripts/serving_replay/campaigns/`) in a directory that holds the harness files, the environment as `env/` and the model cache as `hf/`, on a CUDA host (~34 h); summary: `python3 scripts/run_blocking_toggle.py [--collect DIR]` | `experiments/blocking_toggle_a100.json` |
 | **A static against a recency host tier inside vLLM** (§8.1, §BR): vLLM's asynchronous offloading connector with its stock recency host tier ("lru") against static host tiers that admit planned blocks and never evict ("static", the frequency heuristic; "prior", the estimated prior), traceA at 0.35x on the RTX A6000, GPU cache LRU, a 40 GB and a 120 GB host tier (admission to one tier, not the multi-tier moves of the free ledger); 24 runs, four interleaved blocks of {lru, static, prior} per tier size; registered. At 40 GB the static frequency heuristic is 19.5% faster in median time to first token (18.4–20.8% in every block), holding 2.4 times the host hits (7.1% of tokens against 2.9%); at 120 GB the two are within 1.3%. Against recency the estimated prior is 2.0% faster at 40 GB and 6.0% slower at 120 GB | raw runs, on a CUDA host: section 4a below; summary, no GPU: `python3 scripts/run_write_contract.py [--collect DIR]` | `experiments/write_contract_a6000.json` (`summary.moving_vs_static`) |
 | **Modern baselines** (§8.2, §BB): S3-FIFO, SIEVE, W-TinyLFU beside Belady, LRU and ARC at the four tier sizes; never above the best plain rule | `python3 scripts/run_modern_baselines.py` (~1 min) | `experiments/modern_baselines.json` |
 | **Seeds and baseline fairness** (§8.2, §BS): LeCaR/CACHEUS over ten seeds, LFU with a bounded ghost list, W-TinyLFU with a 4-bit Count-Min sketch | `python3 scripts/run_baseline_fairness.py` (~3 min) | `experiments/baseline_fairness.json` |
@@ -268,6 +269,10 @@ STOA_ENV=… STOA_HF=… CPU_GB=40 STOA_PLAN=plan_static_40.json \
 #    row above), expecting these runs in DIR/campaign4 beside runs.txt (a copy of the run list), the
 #    launcher's load.txt and load_trace.txt, and the two plans, which it regenerates and compares.
 python3 scripts/run_write_contract.py [--collect DIR]    # experiments/write_contract_a6000.json, summary.moving_vs_static
+# Blocking toggled within one connector (§6.2 "Blocking alone", §BW): campaign 5 on one A100,
+#    serving_replay/campaigns/campaign5_a100.sh with campaign5_a100_runs.txt (85 runs, ~34 h). --collect DIR
+#    expects DIR/campaign5, DIR/calib_a100, DIR/calib_a6000, DIR/smoke and DIR/traceA1200.jsonl.
+python3 scripts/run_blocking_toggle.py [--collect DIR]   # experiments/blocking_toggle_a100.json
 ```
 
 ## 5. What is calibrated, and what is not
@@ -319,7 +324,7 @@ not just in prose:
 | Retracted values must not appear outside a retracting paragraph | `stoa.verify.unmarked_superseded(scope="paragraph")` — the 68 numeric checks are *presence* tests; with 90% and 53% injected into the abstract every one still passed (§AH) |
 | **Every guard above is itself tested**, in both directions | `tests/test_verify.py`, 73 tests, mutation-checked — four guards had lived in a script with no tests, where a refactor could delete one silently (§AG) |
 
-`pytest -q` runs all **335** tests, including the leakage guards and the fast/reference equivalence
+`pytest -q` runs all **336** tests, including the leakage guards and the fast/reference equivalence
 check, in about 2 min 45 s.
 
 ## 7. Known limitations
@@ -349,7 +354,7 @@ The claim table above is complete but not ordered by cost. These four commands a
 cheapest first. The first needs no data, no network and no credentials.
 
 ```bash
-make verify           # ~4 min   335 tests + every paper number against its artifact
+make verify           # ~4 min   336 tests + every paper number against its artifact
 make data-check       # instant  are the traces present and the right length?
 make reproduce-fast   # about 2.5 h or less   the central claims, regenerated from the Mooncake traces (154 min from a
                       #          clean clone, before seven steps the paper does not cite moved to reproduce-full)

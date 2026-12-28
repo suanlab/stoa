@@ -42,3 +42,10 @@ def test_offblock_save_time_drops_the_warmup_share(tmp_path, monkeypatch):
     assert run["blocking"] == {"waits": 12, "store_reqs": 14, "fwd_ms": 110.0, "save_ms": 30.5,
                                "waits_total": 21, "save_ms_total": 50.5}
     assert run["hits"]["host_hit"] == 200 and run["offload_stored_gpu_blocks"] == 30
+
+
+def test_load_marks_reads_the_start_line_of_either_launcher():
+    a6000 = "1 40 lmcache store-none block1 start 100 12.5 14.0 15.0\n1 end 200 13.5 16.0 16.0\n"
+    a100 = "2 40 offload store-none block1 0.35 start 300 7.66 10.22 12.90\n2 end 400 10.02 10.61 12.20\n"
+    assert bt.load_marks(a6000) == ({1: (100, 12.5)}, {1: (200, 13.5)})
+    assert bt.load_marks(a100) == ({2: (300, 7.66)}, {2: (400, 10.02)})

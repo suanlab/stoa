@@ -37,6 +37,7 @@ HERE = Path(__file__).resolve().parent / "serving_replay"
 HARNESS = ("blockstore_connector.py", "run_one.sh", "client.py", "skipstore_connector.py",
            "campaigns/campaign5_a100.sh", "campaigns/campaign5_a100_runs.txt")
 WARM = 400
+GPU_TIER_BLOCKS = 4562               # the A6000 tier, held on this host by --num-gpu-blocks-override
 LADDER_A6000 = (0.05, 0.1, 0.2, 0.35)
 TARGET_RATE = 0.35                     # the A6000 rate whose calibration inflation the mapping matches
 BLOCK = re.compile(r"STOA_BLOCKSTORE steps=(\d+) waits=(\d+) store_reqs=(\d+) fwd_ms=([\d.]+) save_ms=([\d.]+) "
@@ -89,6 +90,21 @@ def parse(stem: Path) -> dict:
     return run
 
 
+def load_marks(text: str) -> tuple[dict, dict]:
+    """Run number -> (epoch, 1-min load) at a run's start and end, from the launcher's load.txt. The start line
+    carries the run-list columns before the word "start" (ten of them on the A6000 launcher, eleven here), so
+    the fields are found from that word, not by position (notebook BW, defect on collection)."""
+    start, end = {}, {}
+    for line in text.split("\n"):
+        f = line.split()
+        if "start" in f:
+            i = f.index("start")
+            start[int(f[0])] = (int(f[i + 1]), float(f[i + 2]))
+        elif len(f) == 6 and f[1] == "end":
+            end[int(f[0])] = (int(f[2]), float(f[3]))
+    return start, end
+
+
 def collect(d: Path) -> None:
     c5 = d / "campaign5"
     assert (c5 / "runs.txt").read_bytes() == (HERE / "campaigns" / "campaign5_a100_runs.txt").read_bytes()
@@ -97,16 +113,10 @@ def collect(d: Path) -> None:
     for n, h in harness.items():
         assert asrun[n.split("/")[-1]] == h, f"{n}: the committed file is not the one that ran"
     cal = mapping(calib_p50(d / "calib_a6000"), calib_p50(d / "calib_a100"))
-    # load.txt: "N CAP CONN POLICY blockB start EPOCH L1 L5 L15" / "N end EPOCH L1 L5 L15";
+    # load.txt: "N CAP CONN POLICY blockB A6000_RATE start EPOCH L1 L5 L15" / "N end EPOCH L1 L5 L15";
     # load_trace.txt: "EPOCH L1 L5 L15 GPU_MIB GPU_PROCS" every 30 s. A run is excluded if any sample during it
     # shows a 1-min load above 64 (half the host's cores) or more than one process on the GPU (notebook BW).
-    start, end = {}, {}
-    for line in (c5 / "load.txt").read_text().split("\n"):
-        f = line.split()
-        if len(f) == 10 and f[5] == "start":
-            start[int(f[0])] = (int(f[6]), float(f[7]))
-        elif len(f) == 6 and f[1] == "end":
-            end[int(f[0])] = (int(f[2]), float(f[3]))
+    start, end = load_marks((c5 / "load.txt").read_text())
     trace = [(int(f[0]), float(f[1]), int(f[5])) for f in
              (x.split() for x in (c5 / "load_trace.txt").read_text().split("\n")) if len(f) == 6]
     runs, failed = {}, []
@@ -125,8 +135,12 @@ def collect(d: Path) -> None:
                 "max_gpu_procs": max(pr for _, pr in during),
                 "excluded": max(lo for lo, _ in during) > 64 or max(pr for _, pr in during) > 1}
         runs[key] = parse(stem)
+        assert runs[key]["gpu_blocks"] == GPU_TIER_BLOCKS, f"{key}: GPU tier of {runs[key]['gpu_blocks']} blocks"
+        assert math.isclose(float(sp), float(a6) * cal["k"], abs_tol=1e-9), f"{key}: rate is not k x {a6}"
+        # wall_s is the client's: its first scheduled send to its last response, warm-up included
         runs[key].update({"host_tier_gb": int(cap), "block": int(blk), "a6000_rate": float(a6), "load": load,
-                          "wall_s": t1 - t0})
+                          "wall_s": json.loads(Path(f"{stem}.summary.json").read_text())["wall_s"],
+                          "launcher_wall_s": t1 - t0})
     smoke = {}
     for f in sorted((d / "smoke").glob("*.summary.json")):
         s = json.loads(f.read_text())
@@ -144,7 +158,7 @@ def collect(d: Path) -> None:
                     "otherwise); assembled by run_blocking_toggle.py --collect",
         "stack": {"vllm": "0.11.0", "lmcache": "0.3.9", "torch": "2.8.0",
                   "model": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B@6a6f4aa4197940add57724a7707d069478df56b1",
-                  "num_gpu_blocks_override": 4562, "lmcache_chunk_tokens": 256, "max_model_len": 24576,
+                  "num_gpu_blocks_override": GPU_TIER_BLOCKS, "lmcache_chunk_tokens": 256, "max_model_len": 24576,
                   "environment": "the A6000 environment's site-packages, copied"},
         "harness_sha256": harness, "workload_sha256": sha256(wl), "warmup": WARM,
         "calibration": cal, "smoke": smoke, "runs": runs, "failed_runs": failed}, separators=(",", ":")) + "\n")
